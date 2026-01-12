@@ -18,7 +18,7 @@ from redis.asyncio import StrictRedis
 import stormpiper.bg_worker as bg
 from stormpiper.api.router import api_router, rpc_router
 from stormpiper.api.docs import get_better_swagger_ui_html
-from stormpiper.apps import ratelimiter
+from stormpiper.apps import ratelimiter_ip
 from stormpiper.apps import supersafe as ss
 from stormpiper.apps.supersafe.users import user_role_ge_admin, user_role_ge_reader
 from stormpiper.core.config import settings
@@ -96,7 +96,7 @@ def create_app(
 
     app.add_middleware(
         RateLimitMiddleware,
-        authenticate=ratelimiter.client_ip,
+        authenticate=ratelimiter_ip.client_ip,
         backend=RedisBackend(StrictRedis.from_url(_settings.REDIS_BROKER_URL)),
         config={
             r".+?/token/": [  # catch all malicious traffic, block malicious ips for 30 days

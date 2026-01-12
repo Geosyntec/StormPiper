@@ -23,14 +23,14 @@ async def client_ip(scope: Scope) -> Tuple[str, str]:
     # get IP address
     if scope["client"]:
         ip, _ = tuple(scope["client"])
-        if any(
-            [s in str(ip) for s in ["testclient", "localhost"]]
-            + [str(ip).startswith("172.") and str(ip).endswith(".1")]
-        ):  # pragma: no branch
-            ip = str(randint(1_000_000, 10_000_000 - 1))
+        # if any(
+        #     [s in str(ip) for s in ["testclient", "localhost"]]
+        #     + [str(ip).startswith("172.") and str(ip).endswith(".1")]
+        # ):  # pragma: no branch
+        #     ip = str(randint(1_000_000, 10_000_000 - 1))
 
-        elif not ip_address(ip).is_global:
-            raise EmptyInformation(scope)  # pragma: no cover
+        # elif not ip_address(ip).is_global:
+        #     raise EmptyInformation(scope)  # pragma: no cover
 
     else:  # pragma: no cover
         for name, value in scope["headers"]:
@@ -57,5 +57,7 @@ async def client_ip(scope: Scope) -> Tuple[str, str]:
                 f"  BLOCKED malicious IP: {ip}; REASON contains bad key: {k}"
             )
             break
+
+    logger.warning(f"found {ip} in group {group}")
 
     return ip, group
