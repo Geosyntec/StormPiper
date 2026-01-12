@@ -4,6 +4,7 @@ This ratelimiter is reproduced according to the rules of the Original Authors Ap
 asgi-ratelimit SHA at time of reproduction: 11b00dc7786a2dea025c3e83ed5d14de682a4f98
 
 This was incorporated/vended into this project's codebase on date: 2026-01-12
+Vended commit SHA: 13a46d4832391196c910502ba9d54d203ca55ad6
 
 # ASGI RateLimit
 

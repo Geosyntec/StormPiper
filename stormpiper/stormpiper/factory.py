@@ -11,8 +11,6 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from nereid.factory import create_app as create_nereid_app
-from ratelimit import RateLimitMiddleware, Rule
-from ratelimit.backends.redis import RedisBackend
 from redis.asyncio import StrictRedis
 
 import stormpiper.bg_worker as bg
@@ -20,6 +18,8 @@ from stormpiper.api.router import api_router, rpc_router
 from stormpiper.api.docs import get_better_swagger_ui_html
 from stormpiper.apps import ratelimiter_ip
 from stormpiper.apps import supersafe as ss
+from stormpiper.apps.ratelimiter import RateLimitMiddleware, Rule
+from stormpiper.apps.ratelimiter.backends.redis import RedisBackend
 from stormpiper.apps.supersafe.users import user_role_ge_admin, user_role_ge_reader
 from stormpiper.core.config import settings
 from stormpiper.core.context import get_context, context
