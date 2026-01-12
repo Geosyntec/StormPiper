@@ -50,7 +50,7 @@ uvicorn
 Jinja2
 email-validator
 watchfiles
-asgi-ratelimit
+# asgi-ratelimit
 
 pint
 nereid-engine @ https://github.com/Geosyntec/nereid/archive/v0.11.0.zip

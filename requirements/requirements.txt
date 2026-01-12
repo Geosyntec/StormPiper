@@ -29,8 +29,6 @@ argon2-cffi==25.1.0
     # via pwdlib
 argon2-cffi-bindings==25.1.0
     # via argon2-cffi
-asgi-ratelimit==0.10.0
-    # via -r requirements/requirements_unpinned.txt
 asyncpg==0.31.0
     # via -r requirements/requirements_unpinned.txt
 attrs==25.4.0
