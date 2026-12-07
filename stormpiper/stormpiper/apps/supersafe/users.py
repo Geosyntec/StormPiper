@@ -77,7 +77,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
             reset_url=reset_url,
         )
 
-        logger.info(f"User {user.id} forgot their password. Reset token: {token}")
+        logger.info(f"User {user.id} forgot their password. Reset token.")
 
     async def on_after_request_verify(
         self, user: User, token: str, request: Request | None = None
