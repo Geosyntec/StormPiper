@@ -323,7 +323,7 @@ async def check_readonly_token(
 
     user = result.scalars().first()
 
-    if not user:
+    if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
     if not user.role._q() >= Role.reader._q():
