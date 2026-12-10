@@ -19,15 +19,15 @@
     ]
   },
   "tmnt_facility_delineations": {
-    "url": "https://services3.arcgis.com/SCwJH1pD8WSn5T5y/arcgis/rest/services/swFacilitiesContAreas/FeatureServer/1",
-    "old_url": "error unknown Url"
+    "url": "https://services3.arcgis.com/SCwJH1pD8WSn5T5y/arcgis/rest/services/Stormwater_Facility_Contribution_Area/FeatureServer/0",
+    "old_url": "https://services3.arcgis.com/SCwJH1pD8WSn5T5y/arcgis/rest/services/swFacilitiesContAreas/FeatureServer/1"
   },
   "subbasins": {
     "url": "https://gis.tacoma.gov/arcgis/rest/services/ES/SurfacewaterNetwork/MapServer/41",
     "columns": ["BASINNAME", "SUBBASIN", "geometry"]
   },
   "equity_index": {
-    "url": "https://gis.tacoma.gov/arcgis/rest/services/General/Equity2020/MapServer/1",
+    "old_url": "https://gis.tacoma.gov/arcgis/rest/services/General/Equity2020/MapServer/1",
     "columns": [
       "Access",
       "Economic_Value",
