@@ -1,12 +1,14 @@
 from io import BytesIO
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
-from stormpiper.apps.supersafe.users import check_is_valid_token
+from stormpiper.apps.supersafe.users import user_role_ge_reader
 from stormpiper.earth_engine import get_tile_registry
 
-router = APIRouter(dependencies=[Depends(check_is_valid_token)])
+router = APIRouter(dependencies=[Depends(user_role_ge_reader)])
+Subdomain = Literal["a", "b", "c", "d"]
 
 
 @router.get("/redirect/{tilename}/{z}/{x}/{y}/{s}")
@@ -15,7 +17,7 @@ async def get_tile_zxy_redirect(
     z: int,
     x: int,
     y: int,
-    s: str = "none",
+    s: Subdomain = "a",
     tile_registry: dict = Depends(get_tile_registry),
 ) -> RedirectResponse:  # pragma: no cover
     url = tile_registry.get(tilename, "").format(**dict(x=x, y=y, z=z, s=s))
@@ -33,7 +35,7 @@ async def get_tile_file_zxy(
     z: int,
     x: int,
     y: int,
-    s: str = "a",
+    s: Subdomain = "a",
     tile_registry: dict = Depends(get_tile_registry),
 ) -> StreamingResponse:  # pragma: no cover
     url = tile_registry.get(tilename, "").format(**dict(x=x, y=y, z=z, s=s))
@@ -43,7 +45,7 @@ async def get_tile_file_zxy(
 
     tileserver_session = request.state.sessions["tileserver_session"]
 
-    async with tileserver_session.get(url) as response:
+    async with tileserver_session.get(url, allow_redirects=False) as response:
         media_type = response.headers["content-type"]
         content = await response.read()
 

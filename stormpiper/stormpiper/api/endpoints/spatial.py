@@ -4,8 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.concurrency import run_in_threadpool
 
 import stormpiper.earth_engine as ee
+from stormpiper.apps.supersafe.users import user_role_ge_reader
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(user_role_ge_reader)])
 
 
 async def _login_ee():

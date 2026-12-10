@@ -1,5 +1,7 @@
 import pytest
 
+from stormpiper.earth_engine import get_tile_registry
+
 from .. import utils as test_utils
 
 
@@ -55,6 +57,36 @@ def test_tileserver_api_response_404(client, route):
         response.content,
         response.status_code,
     )
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "/api/rest/tileserver/esri/11/355/821/a",
+        "/api/rest/tileserver/redirect/esri/11/355/821/a",
+        "/api/rest/spatial/ee/elevation?long=-121.756163642&lat=46.85166326",
+        "/api/rest/spatial/ee/assets",
+    ],
+)
+@pytest.mark.parametrize("client_name", ["public_client", "reg_public_client"])
+def test_ee_routes_require_reader(client_lookup, client_name, route):
+    client = client_lookup[client_name]
+    response = client.get(route, follow_redirects=False)
+    assert response.status_code == 401, response.text
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "/api/rest/tileserver/carto-db/9/89/206/evil.example",
+        "/api/rest/tileserver/redirect/carto-db/9/89/206/evil.example",
+    ],
+)
+def test_tileserver_rejects_free_text_subdomain(app, client, route):
+    # The real registry needs Earth Engine. This test only checks `s`.
+    app.dependency_overrides[get_tile_registry] = lambda: {}
+    response = client.get(route, follow_redirects=False)
+    assert response.status_code == 422, response.text
 
 
 @pytest.mark.integration
