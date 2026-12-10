@@ -65,3 +65,25 @@ def test_get_data_with_public_token(public_client, public_token, route):
     client = public_client
     response = client.get(route.format(token=public_token))
     assert 400 <= response.status_code, response.content
+
+
+def test_readonly_token_rejected_for_inactive_user(
+    public_client, admin_client, readonly_client
+):
+    reader = readonly_client.get("/api/rest/users/me").json()
+    user_route = f"/api/rest/users/{reader['id']}"
+    data_route = f"/api/rest/subbasin/token/{reader['readonly_token']}?limit=1"
+
+    assert public_client.get(data_route).status_code == 200
+
+    try:
+        response = admin_client.patch(user_route, json={"is_active": False})
+        assert response.status_code == 200, response.content
+
+        assert public_client.get(data_route).status_code == 401
+
+    finally:
+        # the seeded reader is shared by other tests
+        admin_client.patch(user_route, json={"is_active": True})
+
+    assert public_client.get(data_route).status_code == 200
