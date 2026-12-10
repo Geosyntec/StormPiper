@@ -1,12 +1,9 @@
 import logging
-from ipaddress import ip_address
-from random import randint
 from typing import Tuple
 
-from ratelimit.auths import EmptyInformation
-from ratelimit.types import Scope
-
 from stormpiper.core.config import settings
+from .ratelimiter.auths import EmptyInformation
+from .ratelimiter.types import Scope
 
 logging.basicConfig(level=settings.LOGLEVEL)
 logger = logging.getLogger(__name__)
@@ -23,14 +20,6 @@ async def client_ip(scope: Scope) -> Tuple[str, str]:
     # get IP address
     if scope["client"]:
         ip, _ = tuple(scope["client"])
-        # if any(
-        #     [s in str(ip) for s in ["testclient", "localhost"]]
-        #     + [str(ip).startswith("172.") and str(ip).endswith(".1")]
-        # ):  # pragma: no branch
-        #     ip = str(randint(1_000_000, 10_000_000 - 1))
-
-        # elif not ip_address(ip).is_global:
-        #     raise EmptyInformation(scope)  # pragma: no cover
 
     else:  # pragma: no cover
         for name, value in scope["headers"]:
