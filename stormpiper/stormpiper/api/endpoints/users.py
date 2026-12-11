@@ -9,6 +9,7 @@ from stormpiper.apps.supersafe.users import (
     User,
     check_protect_role_field,
     fastapi_users,
+    user_role_ge_other_user,
     user_role_ge_reader,
     user_role_ge_user_admin,
 )
@@ -65,23 +66,34 @@ async def get_users(db: AsyncSessionDB):
     return result.scalars().all()
 
 
-# routes requiring admin role (i.e., role==100)
 for r in router.routes:
     n = getattr(r, "name", None)
     deps = getattr(r, "dependencies", [])
 
-    # routes requiring admin role (i.e., role==100)
+    # routes that read other users
     if n in [
-        "users:patch_user",
-        "users:delete_user",
         "users:user",
         "users:get_users",
     ]:
         deps.append(Depends(user_role_ge_user_admin))
 
-    # Prevent non-admins from changing their role.
+    # routes that change another user
+    if n in [
+        "users:patch_user",
+    ]:
+        deps.append(Depends(user_role_ge_user_admin))
+        deps.append(Depends(user_role_ge_other_user))
+        deps.append(Depends(check_protect_role_field))
+
+    # routes that remove a user
+    if n in [
+        "users:delete_user",
+    ]:
+        deps.append(Depends(user_role_ge_user_admin))
+        deps.append(Depends(user_role_ge_other_user))
+
+    # routes that change oneself
     if n in [
         "users:patch_current_user",
-        "users:patch_user",
     ]:
         deps.append(Depends(check_protect_role_field))

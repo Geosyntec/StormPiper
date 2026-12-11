@@ -228,6 +228,14 @@ def _patch_public_route(client, *args, **kwargs):
             {"role": "admin"},
             False,  # cannot
         ),
+        (  # Can't change users with higher privileges, whatever the field
+            "patch",
+            _patch_admin_route,
+            "user_admin_client",
+            {"first_name": "changed by a user_admin"},
+            {"role": "admin"},
+            False,  # cannot
+        ),
         # as admin
         (  # can't patch self via me route
             "patch",
@@ -297,3 +305,28 @@ def test_patch_user(
     if exp_blob:
         for k, v in exp_blob.items():
             assert data[k] == v, (route, blob, data, client_name)
+
+
+@pytest.mark.parametrize(
+    "role, status_code",
+    [
+        ("user_admin", 204),  # can delete users at or below their own role
+        ("admin", 401),  # can't delete users with higher privileges
+    ],
+)
+def test_user_admin_delete_user(
+    admin_client, user_admin_client, mock_send_email_to_user, role, status_code
+):
+    # init
+    blob = {"email": f"{uuid.uuid4()}@example.com", "password": "supersafepassword"}
+    user_id = admin_client.post("/auth/register", json=blob).json()["id"]
+    route = f"/api/rest/users/{user_id}"
+    assert admin_client.patch(route, json={"role": role}).json()["role"] == role
+
+    # test
+    response = user_admin_client.delete(route)
+
+    # cleanup
+    _ = admin_client.delete(route)
+
+    assert response.status_code == status_code, response.content
