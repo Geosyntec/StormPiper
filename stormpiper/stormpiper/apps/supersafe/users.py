@@ -211,6 +211,16 @@ Editor = Annotated[User, Depends(user_role_ge_editor)]
 CurrentUserOrNone = Annotated[User | None, Depends(current_user(optional=True))]
 
 
+async def user_role_ge_other_user(
+    id: uuid.UUID, user_db: UserDB, user=Depends(current_active_user)
+) -> None:
+    """Check that the user's role is at or above the role of the user at `id`."""
+    other_user = await user_db.get(id)
+
+    if other_user and user.role._q() < other_user.role._q():
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+
+
 def check_protected_user_patch(field: str, min_role: Role = Role.admin):
     """Check if user is attempting to edit the user role."""
 
@@ -227,10 +237,7 @@ def check_protected_user_patch(field: str, min_role: Role = Role.admin):
 
         changing_self = True  # assume update is for current user
 
-        other_user_current_role = Role.public
         if id:
-            other_user = await user_db.get(id)
-            other_user_current_role = getattr(other_user, "role", Role.public)
             changing_self = str(id) == str(current_user.id)
 
         new_role = user_update.role
@@ -238,7 +245,6 @@ def check_protected_user_patch(field: str, min_role: Role = Role.admin):
         checks = (
             current_user.role._q() >= min_role._q(),
             current_user.role._q() >= new_role._q(),
-            current_user.role._q() >= other_user_current_role._q(),
             # if you're changing yourself and you're changing the role attribute, break the check
             not (changing_self and (current_user.role._q() != new_role._q())),
         )
