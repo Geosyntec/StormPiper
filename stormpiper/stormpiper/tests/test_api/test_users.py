@@ -330,3 +330,44 @@ def test_user_admin_delete_user(
     _ = admin_client.delete(route)
 
     assert response.status_code == status_code, response.content
+
+
+@pytest.mark.parametrize(
+    "password, status_code",
+    [
+        ("1234567", 400),  # too short
+        ("12345678", 201),
+    ],
+)
+def test_register_password_length(
+    public_client, mock_send_email_to_user, password, status_code
+):
+    blob = {"email": f"{uuid.uuid4()}@example.com", "password": password}
+
+    response = public_client.post("/auth/register", json=blob)
+
+    assert response.status_code == status_code, response.content
+
+
+@pytest.mark.parametrize(
+    "password, status_code",
+    [
+        ("1234567", 400),  # too short
+        ("12345678", 200),
+    ],
+)
+def test_patch_user_password_length(
+    admin_client, mock_send_email_to_user, password, status_code
+):
+    # init
+    blob = {"email": f"{uuid.uuid4()}@example.com", "password": "supersafepassword"}
+    user_id = admin_client.post("/auth/register", json=blob).json()["id"]
+    route = f"/api/rest/users/{user_id}"
+
+    # test
+    response = admin_client.patch(route, json={"password": password})
+
+    # cleanup
+    _ = admin_client.delete(route)
+
+    assert response.status_code == status_code, response.content
