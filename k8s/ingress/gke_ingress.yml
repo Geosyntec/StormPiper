@@ -49,13 +49,29 @@ spec:
             name: stormpiper-prod
             port:
               number: 80
+  # Only the app's own top-level paths are routed; add any new one here.
   - host: dev.tacomawatersheds.com
     http:
       paths:
-      - pathType: ImplementationSpecific
-        path: "/*"
-        backend:
+      - pathType: Exact
+        path: "/"
+        backend: &dev
           service:
             name: stormpiper-dev
             port:
               number: 80
+      - pathType: Prefix
+        path: "/app"
+        backend: *dev
+      - pathType: Prefix
+        path: "/api"
+        backend: *dev
+      - pathType: Prefix
+        path: "/auth"
+        backend: *dev
+      - pathType: Exact
+        path: "/openapi.json"
+        backend: *dev
+      - pathType: Exact
+        path: "/ping"
+        backend: *dev
