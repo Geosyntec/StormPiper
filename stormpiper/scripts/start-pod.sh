@@ -22,5 +22,6 @@ fi
 
 echo "starting application...."
 
-# Start Uvicorn 
-exec uvicorn --host $HOST --port $PORT --log-level $LOG_LEVEL "$APP_MODULE" --proxy-headers --forwarded-allow-ips=*
+# Start Uvicorn. It trusts X-Forwarded-* headers only from the proxies named in
+# FORWARDED_ALLOW_IPS (set in k8s/base/app.yml); when unset, only from 127.0.0.1.
+exec uvicorn --host $HOST --port $PORT --log-level $LOG_LEVEL "$APP_MODULE" --proxy-headers

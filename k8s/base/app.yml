@@ -63,6 +63,12 @@ spec:
             initialDelaySeconds: 600 # Give the app time to start
             periodSeconds: 30        # How often to run the probe
             failureThreshold: 8      # Number of consecutive failures before restart
+          env:
+            # Proxies whose X-Forwarded-* headers uvicorn trusts: Google's front
+            # ends, the cluster's own addresses, and the load balancer's address
+            # ("traefik-ip"). The client is the last address not on this list.
+            - name: FORWARDED_ALLOW_IPS
+              value: "130.211.0.0/22,35.191.0.0/16,10.0.0.0/8,34.110.225.142"
           envFrom:
             - secretRef:
                 name: prod-secrets
