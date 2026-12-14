@@ -1,6 +1,9 @@
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 
+from stormpiper.apps.ratelimiter.backends.simple import MemoryBackend
 from stormpiper.database.connection import engine, get_async_session
 from stormpiper.earth_engine import get_tile_registry
 from stormpiper.email_helper import email
@@ -15,6 +18,11 @@ def pytest_configure(config):
     )
 
 
+def new_client(app) -> TestClient:
+    """A client with its own address, so that tests do not share one rate limit."""
+    return TestClient(app, client=(str(uuid.uuid4()), 50000))
+
+
 @pytest.fixture(scope="session")
 def db():
     utils.seed_db(engine)
@@ -23,7 +31,9 @@ def db():
 
 @pytest.fixture
 def app(db):
-    app = create_app()
+    # The clients of this app each run their own event loop, and neither the
+    # database session nor the rate limiter's redis connection can change loops.
+    app = create_app(ratelimit_backend=MemoryBackend())
     app.dependency_overrides[get_async_session] = utils.get_async_session
     return app
 
@@ -31,7 +41,7 @@ def app(db):
 @pytest.fixture
 def readonly_token(app):
     token = ""
-    with TestClient(app) as client:
+    with new_client(app) as client:
         user_token = utils.reader_token(client)
         client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
         readonly_user_data = utils.get_my_data(client)
@@ -42,7 +52,7 @@ def readonly_token(app):
 @pytest.fixture
 def public_token(app):
     token = ""
-    with TestClient(app) as client:
+    with new_client(app) as client:
         user_token = utils.public_token(client)
         client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
         readonly_user_data = utils.get_my_data(client)
@@ -52,7 +62,7 @@ def public_token(app):
 
 @pytest.fixture
 def client(app):
-    with TestClient(app) as client:
+    with new_client(app) as client:
         user_token = utils.user_token(client)
         client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
         yield client
@@ -60,7 +70,7 @@ def client(app):
 
 @pytest.fixture
 def admin_client(app):
-    with TestClient(app) as client:
+    with new_client(app) as client:
         user_token = utils.admin_token(client)
         client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
         yield client
@@ -68,7 +78,7 @@ def admin_client(app):
 
 @pytest.fixture
 def user_admin_client(app):
-    with TestClient(app) as client:
+    with new_client(app) as client:
         user_token = utils.user_admin_token(client)
         client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
         yield client
@@ -76,7 +86,7 @@ def user_admin_client(app):
 
 @pytest.fixture
 def readonly_client(app):
-    with TestClient(app) as client:
+    with new_client(app) as client:
         user_token = utils.reader_token(client)
         client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
         yield client
@@ -84,7 +94,7 @@ def readonly_client(app):
 
 @pytest.fixture
 def reg_public_client(app):
-    with TestClient(app) as client:
+    with new_client(app) as client:
         token = utils.public_token(client)
         client.headers = {"Authorization": f"Bearer {token['access_token']}"}
         yield client
@@ -92,7 +102,7 @@ def reg_public_client(app):
 
 @pytest.fixture
 def public_client(app):
-    with TestClient(app) as client:
+    with new_client(app) as client:
         yield client
 
 
@@ -108,7 +118,7 @@ def client_local(db):
     app = create_app()
     app.dependency_overrides[get_tile_registry] = override_get_tile_registry
 
-    with TestClient(app) as client:
+    with new_client(app) as client:
         yield client
 
 

@@ -93,7 +93,7 @@ class MemoryBackend(BaseBackend):
             exist_rule = rules.get(rule_) or self.set_rule(
                 rules, path, rule_, limit, now + seconds
             )
-            if exist_rule.timestamp < now:
+            if exist_rule.timestamp <= now:
                 exist_rule = self.set_rule(rules, path, rule_, limit, now + seconds)
             if exist_rule.decr():
                 continue

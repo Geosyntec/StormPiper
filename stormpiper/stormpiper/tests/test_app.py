@@ -26,3 +26,21 @@ def test_ping(client_lookup, client_name):
     data = response.json()
     # make sure api doesn't retutn an error json response
     assert "version" in data, data
+
+
+WRONG_LOGIN = {"data": {"username": "nobody@example.com", "password": "wrong"}}
+
+
+@pytest.mark.parametrize(
+    "route, kwargs, status_code",
+    [
+        ("/auth/jwt-bearer/login", WRONG_LOGIN, 400),
+        ("/auth/jwt-cookie/login", WRONG_LOGIN, 400),
+        ("/auth/forgot-password", {"json": {"email": "nobody@example.com"}}, 202),
+    ],
+)
+def test_auth_rate_limit(public_client, route, kwargs, status_code):
+    statuses = [public_client.post(route, **kwargs).status_code for _ in range(31)]
+
+    assert statuses[0] == status_code, statuses
+    assert statuses[-1] == 429, statuses  # at most 30 requests a minute get through
