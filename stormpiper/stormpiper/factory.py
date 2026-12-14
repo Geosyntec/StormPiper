@@ -19,6 +19,7 @@ from stormpiper.api.docs import get_better_swagger_ui_html
 from stormpiper.apps import ratelimiter_ip
 from stormpiper.apps import supersafe as ss
 from stormpiper.apps.ratelimiter import RateLimitMiddleware, Rule
+from stormpiper.apps.ratelimiter.backends import BaseBackend
 from stormpiper.apps.ratelimiter.backends.redis import RedisBackend
 from stormpiper.apps.supersafe.users import user_role_ge_admin, user_role_ge_reader
 from stormpiper.core.config import settings
@@ -57,6 +58,7 @@ def create_app(
     *,
     settings_override: dict[str, Any] | None = None,
     app_kwargs: dict[str, Any] | None = None,
+    ratelimit_backend: BaseBackend | None = None,
 ) -> FastAPI:
     _settings = settings.model_copy(deep=True)
     if settings_override is not None:  # pragma: no branch
@@ -97,13 +99,14 @@ def create_app(
     app.add_middleware(
         RateLimitMiddleware,
         authenticate=ratelimiter_ip.client_ip,
-        backend=RedisBackend(StrictRedis.from_url(_settings.REDIS_BROKER_URL)),
+        backend=ratelimit_backend
+        or RedisBackend(StrictRedis.from_url(_settings.REDIS_BROKER_URL)),
         config={
             r".+?/token/": [  # catch all malicious traffic, block malicious ips for 30 days
                 Rule(second=1, block_time=3600 * 24 * 30, group="malicious"),
                 Rule(minute=120, second=5, block_time=60),
             ],
-            r".+?/auth/": [  # catch all malicious traffic, block malicious ips for 30 days
+            r"/auth/": [  # catch all malicious traffic, block malicious ips for 30 days
                 Rule(second=1, block_time=3600 * 24 * 30, group="malicious"),
                 Rule(minute=30, second=5, block_time=3600),
             ],
