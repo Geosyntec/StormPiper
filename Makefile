@@ -85,7 +85,7 @@ restart: ## restart the redis server and the background workers
 	docker compose restart redis bg_worker beat_worker
 
 test: stack-test ## run tests quickly with the default Python
-	bash scripts/test.sh -sv
+	bash scripts/test.sh
 
 lint: clean
 	bash scripts/lint.sh
@@ -109,7 +109,7 @@ alert-prod-unreachable: stack-ci
 	docker compose exec stormpiper-test python -m stormpiper.if_error "ERROR: Prod Site is not reachable."
 
 coverage: clean stack-test restart init-test ## check code coverage quickly with the default Python
-	docker compose exec stormpiper-test coverage run -m pytest -x
+	docker compose exec stormpiper-test coverage run -m pytest
 	docker compose exec stormpiper-test coverage report -mi
 
 typecheck: clean ## run static type checker
