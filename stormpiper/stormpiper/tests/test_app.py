@@ -28,6 +28,13 @@ def test_ping(client_lookup, client_name):
     assert "version" in data, data
 
 
+def test_docs_token_url_is_a_route(client):
+    spec = client.get("/openapi.json").json()
+    flows = spec["components"]["securitySchemes"]["OAuth2PasswordBearer"]["flows"]
+
+    assert flows["password"]["tokenUrl"] in spec["paths"], flows
+
+
 WRONG_LOGIN = {"data": {"username": "nobody@example.com", "password": "wrong"}}
 
 
