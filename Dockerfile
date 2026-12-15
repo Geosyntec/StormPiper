@@ -20,6 +20,7 @@ RUN apt-get update -y \
 WORKDIR /stormpiper
 ENV PYTHONPATH=/stormpiper
 ENV PATH=/opt/venv/bin:$PATH
+ENV PYTHONDONTWRITEBYTECODE=1
 
 
 FROM core-runtime AS base-app
