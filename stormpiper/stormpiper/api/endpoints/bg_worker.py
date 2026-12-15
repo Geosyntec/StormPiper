@@ -26,7 +26,11 @@ async def get_task(task_id: str) -> dict[str, Any]:
 # RPC Routes
 
 
-_tasks = [k for k in sorted(bg.celery_app.tasks.keys()) if "bg_worker" in k]
+_tasks = [
+    k
+    for k in sorted(bg.celery_app.tasks.keys())
+    if k.startswith("stormpiper.bg_worker.")
+]
 TaskName: StrEnum = StrEnum("TaskName", {k: k for k in _tasks})
 
 
