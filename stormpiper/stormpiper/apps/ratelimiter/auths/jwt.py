@@ -45,9 +45,9 @@ def create_jwt_auth(
 
         token_type, json_web_token = authorization.split(" ")
 
-        assert (
-            token_type == "Bearer"
-        ), "Authorization header must be `Bearer` type. Like: `Bearer LONG_JWT`"
+        assert token_type == "Bearer", (
+            "Authorization header must be `Bearer` type. Like: `Bearer LONG_JWT`"
+        )
 
         data = jwt.decode(json_web_token, key, algorithms=algorithms)
 
