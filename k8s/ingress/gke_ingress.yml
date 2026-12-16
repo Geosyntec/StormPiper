@@ -28,28 +28,36 @@ metadata:
     networking.gke.io/managed-certificates: managed-cert
     kubernetes.io/ingress.class: "gce"
 spec:
+  # Only the app's own top-level paths are routed. Add a new top-level route
+  # to both lists (prod and dev), or it 404s there.
   rules:
   - host: tacomawatersheds.com
-    http:
+    http: &prod-http
       paths:
-      - pathType: ImplementationSpecific
-        path: "/*"
-        backend:
+      - pathType: Exact
+        path: "/"
+        backend: &prod
           service:
             name: stormpiper-prod
             port:
               number: 80
+      - pathType: Prefix
+        path: "/app"
+        backend: *prod
+      - pathType: Prefix
+        path: "/api"
+        backend: *prod
+      - pathType: Prefix
+        path: "/auth"
+        backend: *prod
+      - pathType: Exact
+        path: "/openapi.json"
+        backend: *prod
+      - pathType: Exact
+        path: "/ping"
+        backend: *prod
   - host: www.tacomawatersheds.com
-    http:
-      paths:
-      - pathType: ImplementationSpecific
-        path: "/*"
-        backend:
-          service:
-            name: stormpiper-prod
-            port:
-              number: 80
-  # Only the app's own top-level paths are routed; add any new one here.
+    http: *prod-http
   - host: dev.tacomawatersheds.com
     http:
       paths:
