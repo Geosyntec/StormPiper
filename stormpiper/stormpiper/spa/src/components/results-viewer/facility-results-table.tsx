@@ -148,8 +148,8 @@ export default function FacilityResultsTable(props: FacilityResultsTableProps) {
   function fetchTableData() {
     let resources = [
       "/openapi.json",
-      `/api/rest/results?ntype=tmnt_facility&epoch=${currentEpoch}`,
-      "/api/rest/tmnt_facility",
+      `/api/rest/results/?ntype=tmnt_facility&epoch=${currentEpoch}`,
+      "/api/rest/tmnt_facility/",
     ];
     Promise.all(
       resources.map((url) => api_fetch(url).then((res) => res.json()))

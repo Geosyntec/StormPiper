@@ -44,7 +44,7 @@ const patchDatabaseId = async (data) => {
 };
 
 const postDatabaseId = async (data) => {
-  const response = await api_fetch("/api/rest/global_setting", {
+  const response = await api_fetch("/api/rest/global_setting/", {
     method: "POST",
     headers: {
       "Content-type": "application/json",
@@ -74,7 +74,7 @@ async function deleteDatabaseId(id) {
 }
 
 async function getAllData() {
-  const response = await api_fetch(`/api/rest/global_setting`);
+  const response = await api_fetch(`/api/rest/global_setting/`);
   const rjson = await response.json();
   rjson.forEach((r) => {
     r.id = r.variable;

@@ -21,7 +21,7 @@ export function ExplorerSearch({ setLayers, ...props }) {
   const [matchedValues, setMatchedValues] = useState(null);
 
   async function _fetch_tmnt_facility_data() {
-    const response = await api_fetch("/api/rest/tmnt_facility?f=geojson");
+    const response = await api_fetch("/api/rest/tmnt_facility/?f=geojson");
     if (response.status < 400) {
       const geojson = await response.json();
       setTmntFacilityData(geojson.features.map((f) => f.properties));
