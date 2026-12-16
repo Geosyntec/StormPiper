@@ -32,6 +32,17 @@ spec:
           envFrom:
             - secretRef:
                 name: prod-secrets
+          # Restart a stuck worker. A busy one still answers: its main process
+          # replies while the child processes run tasks.
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - celery --broker "$STP_REDIS_BROKER_URL" inspect ping --destination "celery@$HOSTNAME" --timeout 10
+            periodSeconds: 60
+            timeoutSeconds: 30
+            failureThreshold: 3
 
 ---
 apiVersion: autoscaling.k8s.io/v1
