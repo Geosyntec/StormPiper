@@ -43,14 +43,22 @@ jobs:
         run: |-
           gcloud container clusters get-credentials "$GKE_CLUSTER" --region "$GKE_REGION"
 
-      # Deploy the Docker image to the GKE cluster
+      - name: Login to GCR
+        uses: docker/login-action@v2
+        with:
+          registry: gcr.io
+          username: _json_key
+          password: ${{ secrets.GCR_JSON_KEY }}
 
+      # k8s/prod pulls only the `prod` tag, and only this step moves it. A pod
+      # that restarts between deploys pulls the deployed release, not `latest`.
       - name: Deploy to Production
         if: ${{ env.PRODUCTION_TAG }}
         run: |-
           echo "Deploying to Production Application: $PRODUCTION_TAG"
-          kubectl set image deployment/stormpiper-prod stormpiper=gcr.io/tacoma-app/stormpiper-pod:$PRODUCTION_TAG
-          kubectl set image deployment/beat-prod beat=gcr.io/tacoma-app/bg_worker:$PRODUCTION_TAG
-          kubectl set image deployment/worker-prod worker=gcr.io/tacoma-app/bg_worker:$PRODUCTION_TAG
-          kubectl set image deployment/redis-prod redis=gcr.io/tacoma-app/redis:$PRODUCTION_TAG
+          for image in stormpiper-pod bg_worker redis; do
+            docker buildx imagetools create --prefer-index=false \
+              --tag "gcr.io/tacoma-app/$image:prod" \
+              "gcr.io/tacoma-app/$image:$PRODUCTION_TAG"
+          done
           kubectl rollout restart deploy --selector=app=stormpiper-prod

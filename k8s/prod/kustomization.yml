@@ -12,10 +12,10 @@ labels:
 images:
 - name: gcr.io/tacoma-app/stormpiper-pod
   newName: gcr.io/tacoma-app/stormpiper-pod
-  newTag: latest
+  newTag: prod
 - name: gcr.io/tacoma-app/bg_worker
   newName: gcr.io/tacoma-app/bg_worker
-  newTag: latest
+  newTag: prod
 - name: gcr.io/tacoma-app/redis
   newName: gcr.io/tacoma-app/redis
-  newTag: latest
+  newTag: prod
