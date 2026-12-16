@@ -1,3 +1,5 @@
+# Changed from upstream asgi-ratelimit (11b00dc): see "Local changes" in
+# ../README.md.
 from typing import Dict, Tuple
 
 from ..types import Scope

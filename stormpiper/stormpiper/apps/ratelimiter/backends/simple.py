@@ -1,3 +1,5 @@
+# Changed from upstream asgi-ratelimit (11b00dc): see "Local changes" in
+# ../README.md.
 import asyncio
 from collections import defaultdict
 from dataclasses import dataclass
@@ -93,6 +95,8 @@ class MemoryBackend(BaseBackend):
             exist_rule = rules.get(rule_) or self.set_rule(
                 rules, path, rule_, limit, now + seconds
             )
+            # `<=`, not upstream's `<`: a window that ends in this second is
+            # used up, and with `<` the request would pass uncounted.
             if exist_rule.timestamp <= now:
                 exist_rule = self.set_rule(rules, path, rule_, limit, now + seconds)
             if exist_rule.decr():

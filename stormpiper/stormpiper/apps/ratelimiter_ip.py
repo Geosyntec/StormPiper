@@ -47,6 +47,6 @@ async def client_ip(scope: Scope) -> Tuple[str, str]:
             )
             break
 
-    logger.warning(f"found {ip} in group {group}")
+    logger.debug(f"found {ip} in group {group}")
 
     return ip, group
