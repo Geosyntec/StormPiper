@@ -6,6 +6,7 @@ from typing import Any
 import aiohttp
 from brotli_asgi import BrotliMiddleware
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -124,18 +125,23 @@ def create_app(
     @app.get("/ping", name="ping")
     async def ping(
         request: Request,
+        worker: bool = False,
     ) -> dict:
-        task = bg.ping.apply_async().get()  # type: ignore
-        if not task:
-            raise HTTPException(
-                status_code=406, detail="cannot connect to background worker."
+        # The probes call plain /ping, which checks this web process only.
+        # The uptime check adds ?worker=true to reach the worker through Redis.
+        if worker:
+            replies = await run_in_threadpool(
+                bg.celery_app.control.ping, timeout=5, limit=1
             )
+            if not replies:
+                raise HTTPException(
+                    status_code=503, detail="background worker did not answer."
+                )
 
         msg = {
             "message": "welcome home.",
             "version": _settings.VERSION,
             "environment": _settings.ENVIRONMENT,
-            "has_worker": task,
         }
 
         return msg

@@ -1,5 +1,7 @@
 import pytest
 
+import stormpiper.bg_worker as bg
+
 
 @pytest.mark.parametrize(
     "route",
@@ -26,6 +28,22 @@ def test_ping(client_lookup, client_name):
     data = response.json()
     # make sure api doesn't retutn an error json response
     assert "version" in data, data
+
+
+def test_ping_works_without_the_worker(client, monkeypatch):
+    # The probes call /ping, so it must not depend on the worker.
+    monkeypatch.setattr(bg, "ping", None)
+    assert client.get("/ping").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "replies, status_code",
+    [([], 503), ([{"celery@worker": {"ok": "pong"}}], 200)],
+)
+def test_ping_checks_the_worker_when_asked(client, monkeypatch, replies, status_code):
+    # The uptime check calls /ping?worker=true.
+    monkeypatch.setattr(bg.celery_app.control, "ping", lambda **kwargs: replies)
+    assert client.get("/ping?worker=true").status_code == status_code
 
 
 def test_docs_token_url_is_a_route(client):

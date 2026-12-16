@@ -28,22 +28,6 @@ redis_conn = redis.Redis.from_url(settings.REDIS_BROKER_URL)
     before=before_log(logger, logging.INFO),
     after=after_log(logger, logging.WARN),
 )
-def get_background_worker_connection():  # pragma: no cover
-    import stormpiper.bg_worker as bg
-
-    try:
-        bg.ping.apply_async().get(timeout=0.2)  # type: ignore
-    except Exception as e:
-        logger.error(e)
-        raise e
-
-
-@retry(
-    stop=stop_after_attempt(max_tries),
-    wait=wait_fixed(wait_seconds),
-    before=before_log(logger, logging.INFO),
-    after=after_log(logger, logging.WARN),
-)
 def get_redis_connection():  # pragma: no cover
     try:
         assert redis_conn.ping()
