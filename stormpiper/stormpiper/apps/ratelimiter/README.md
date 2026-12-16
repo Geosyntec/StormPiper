@@ -4,7 +4,25 @@ This ratelimiter is reproduced according to the rules of the Original Authors Ap
 asgi-ratelimit SHA at time of reproduction: 11b00dc7786a2dea025c3e83ed5d14de682a4f98
 
 This was incorporated/vended into this project's codebase on date: 2026-01-12
-Vended commit SHA: 13a46d4832391196c910502ba9d54d203ca55ad6
+Vended commit SHA: 590b39641c6400d72f6c6f0a1609709e1ad5fdfc ("vend asgi-ratelimiter")
+
+## Local changes
+
+The `ratelimit` package at upstream SHA `11b00dc` was copied without changes,
+except that `__version__.py` and `py.typed` were not copied. Since then, these
+files were changed here. Each changed file has a notice at the top.
+
+- `backends/simple.py`: `MemoryBackend.retry_after` starts a new window when
+  the current one ends in this second (`<=` where upstream has `<`). With `<`,
+  a request in that last second found the window used up, got a retry time of
+  0, and went through without being counted. From the StormPiper commit "fix
+  auth route rate limits".
+- `auths/jwt.py` and `auths/session.py`: one `assert` in each is reformatted by
+  the project's code formatter. The behaviour is the same.
+
+To find the changes again, compare this folder with `ratelimit/` at upstream
+SHA `11b00dc`. When you update from upstream, apply these changes again and
+update this list.
 
 # ASGI RateLimit
 
