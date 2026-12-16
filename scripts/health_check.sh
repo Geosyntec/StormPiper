@@ -3,7 +3,8 @@
 set -e
 
 echo "checking"
-status="$(curl -sfw '%{http_code}' https://dev.tacomawatersheds.com/ping -o /dev/null)"
+# No -f, and `|| true`: under set -e a failed curl stopped the script before the alert.
+status="$(curl -sw '%{http_code}' "https://dev.tacomawatersheds.com/ping?worker=true" -o /dev/null || true)"
 echo $status
 if [ ${status[0]} == "200" ]; then
   echo "DEV OK"
@@ -12,7 +13,7 @@ else
   make alert-dev-unreachable
 fi
 
-status="$(curl -sfw '%{http_code}' https://tacomawatersheds.com/ping -o /dev/null)"
+status="$(curl -sw '%{http_code}' "https://tacomawatersheds.com/ping?worker=true" -o /dev/null || true)"
 echo $status
 if [ ${status[0]} == "200" ]; then
   echo "PROD OK"
