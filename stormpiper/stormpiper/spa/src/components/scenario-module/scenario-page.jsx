@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 
 export default function ScenarioReviewPage() {
   async function getAllScenarios() {
-    const response = await api_fetch(`/api/rest/scenario`);
+    const response = await api_fetch(`/api/rest/scenario/`);
     const data = await response.json();
 
     data.forEach((x) => {

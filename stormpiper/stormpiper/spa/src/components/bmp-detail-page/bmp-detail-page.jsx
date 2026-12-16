@@ -31,7 +31,7 @@ async function getFacility(id) {
 }
 async function getDelineation(id) {
   const response = await api_fetch(
-    `/api/rest/tmnt_delineation?f=geojson&relid=${id}`
+    `/api/rest/tmnt_delineation/?f=geojson&relid=${id}`
   );
   const data = await response.json();
   const delineation = data?.features?.find((feature) => {

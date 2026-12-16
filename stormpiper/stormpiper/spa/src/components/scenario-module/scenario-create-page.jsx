@@ -92,7 +92,7 @@ export default function ScenarioCreatePage({ setDrawerButtonList }) {
 
   async function _handleSubmit() {
     const formData = { ...scenarioObject };
-    const response = await api_fetch("/api/rest/scenario", {
+    const response = await api_fetch("/api/rest/scenario/", {
       credentials: "same-origin",
       headers: {
         accept: "application/json",

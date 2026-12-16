@@ -302,7 +302,7 @@ export function ScenarioInfoTable({
   const handleCopyClick = async (id) => {
     const scenario = { ...rows.find((x) => x.id === id) };
     scenario.name += " (copy)";
-    const response = await api_fetch("/api/rest/scenario", {
+    const response = await api_fetch("/api/rest/scenario/", {
       credentials: "same-origin",
       headers: {
         accept: "application/json",

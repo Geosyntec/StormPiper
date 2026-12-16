@@ -45,7 +45,7 @@ async function deleteUserDatabaseId(id) {
 }
 
 async function getAllUsers() {
-  const response = await api_fetch(`/api/rest/users`);
+  const response = await api_fetch(`/api/rest/users/`);
   return await response.json();
 }
 
