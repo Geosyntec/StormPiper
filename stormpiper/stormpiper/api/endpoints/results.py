@@ -46,7 +46,11 @@ async def get_all_results(
     return scalars
 
 
-@router.get("/is_dirty", name="results:get_result_is_dirty")
+@router.get(
+    "/is_dirty",
+    name="results:get_result_is_dirty",
+    dependencies=[Depends(user_role_ge_reader)],
+)
 async def get_result_is_dirty(db: AsyncSessionDB):
     response = {"is_dirty": True, "last_updated": "0"}
 
