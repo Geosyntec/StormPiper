@@ -122,26 +122,24 @@ def client_local(db):
         yield client
 
 
+class ClientLookup:
+    """Gives a test the client fixture it names, and builds no other client."""
+
+    aliases = {"editor_client": "client"}
+
+    def __init__(self, request: pytest.FixtureRequest):
+        self.request = request
+
+    def __getitem__(self, name: str) -> TestClient:
+        return self.request.getfixturevalue(self.aliases.get(name, name))
+
+    def get(self, name: str) -> TestClient:
+        return self[name]
+
+
 @pytest.fixture
-def client_lookup(
-    client,
-    admin_client,
-    user_admin_client,
-    readonly_client,
-    client_local,
-    public_client,
-    reg_public_client,
-):
-    return {
-        "client": client,
-        "admin_client": admin_client,
-        "user_admin_client": user_admin_client,
-        "editor_client": client,
-        "readonly_client": readonly_client,
-        "reg_public_client": reg_public_client,
-        "public_client": public_client,
-        "client_local": client_local,
-    }
+def client_lookup(request):
+    return ClientLookup(request)
 
 
 @pytest.fixture()
