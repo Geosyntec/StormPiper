@@ -9,7 +9,7 @@ FROM postgis/postgis:14-3.5 AS postgis
 FROM node:24.10-trixie AS build-frontend
 WORKDIR /app
 COPY ./stormpiper/stormpiper/spa/package*.json /app/
-RUN npm install
+RUN npm ci
 COPY ./stormpiper/stormpiper/spa /app/
 RUN npm run build
 

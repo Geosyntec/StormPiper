@@ -15,6 +15,7 @@ earthengine-api
 
 fastapi-users
 fastapi-users-db-sqlalchemy
+PyJWT
 
 # fiona
 GeoAlchemy2
@@ -40,10 +41,13 @@ SQLAlchemy
 alembic
 
 celery[redis]
+kombu
+redis
 
 fastapi #<0.99.0
 starlette
 pydantic
+pydantic-settings
 httpx
 orjson
 uvicorn
