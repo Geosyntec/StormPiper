@@ -1,5 +1,5 @@
 MAKEFLAGS += --silent
-.PHONY: clean clean-test clean-pyc clean-build restart test develop up down dev-server help build release
+.PHONY: clean clean-test clean-pyc clean-build restart test develop up down dev-server help build
 .DEFAULT_GOAL := help
 define BROWSER_PYSCRIPT
 import os, webbrowser, sys
@@ -138,9 +138,6 @@ down-v: ## bring down the containers and detach volumes
 
 dev-server: stack ## start a development server
 	docker compose up stormpiper-pod
-
-release: ## push production images to registry
-	bash scripts/push_release.sh
 
 cluster: ## bring up local kubenertes cluster
 	bash scripts/local_cluster.sh
