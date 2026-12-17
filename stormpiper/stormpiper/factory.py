@@ -90,12 +90,6 @@ def create_app(
         allow_methods=["GET", "OPTIONS", "POST", "PATCH", "DELETE"],
         allow_headers=["*"],
     )
-    if "deploy" in _settings.ENVIRONMENT.lower():
-        # app.add_middleware(
-        #     ProxyHeadersMiddleware, trusted_hosts=_settings.TRUSTED_HOSTS
-        # )
-        # app.add_middleware(HTTPSRedirectMiddleware)
-        pass
 
     app.add_middleware(
         RateLimitMiddleware,

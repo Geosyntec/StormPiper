@@ -24,7 +24,6 @@ class Settings(BaseSettings):
     # "http://localhost:8080", "http://local.dockertoolbox.tiangolo.com"]'
     ALLOW_CORS_ORIGINS: list[AnyHttpUrl | Literal["*"]] = []
     ALLOW_CORS_ORIGIN_REGEX: str | None = None
-    TRUSTED_HOSTS: list[str] | str = "127.0.0.1"
 
     @field_validator("ALLOW_CORS_ORIGINS", mode="before")  # pragma: no cover
     def assemble_cors_origins(cls, v: str | list[str]) -> str | list[str]:
