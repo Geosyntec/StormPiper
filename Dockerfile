@@ -30,7 +30,7 @@ COPY ./stormpiper/prestart.sh /stormpiper/prestart.sh
 COPY ./stormpiper/alembic /stormpiper/alembic
 COPY ./stormpiper/stormpiper /stormpiper/stormpiper
 COPY --from=build-frontend /app/build /stormpiper/stormpiper/spa/build
-RUN chmod +x /start.sh /start-pod.sh /start-reload.sh /start-test-container.sh
+RUN chmod +x /start-pod.sh /start-reload.sh /start-test-container.sh
 
 
 FROM python:3.11.14-trixie AS base-builder
@@ -46,10 +46,6 @@ RUN mkdir /core \
     && pip wheel \
     --wheel-dir=/core \
     -r /requirements.txt
-RUN mkdir /gunicorn \
-    && pip wheel \
-    --wheel-dir=/gunicorn \
-    gunicorn==23.0.0
 
 
 FROM python:3.11.14-slim-trixie AS core-env
@@ -97,22 +93,6 @@ COPY --chown=${IMG_USER} ./stormpiper/scripts/run-beat.sh /run-beat.sh
 COPY --chown=${IMG_USER} ./stormpiper/stormpiper /stormpiper/stormpiper
 RUN chmod gu+x /run-worker.sh /run-beat.sh /stormpiper/prestart-worker.sh
 CMD ["/run-worker.sh"]
-
-
-FROM core-env AS server-env
-COPY --from=builder /gunicorn /gunicorn
-RUN pip install \
-    --no-index \
-    --no-cache-dir \
-    --find-links=/gunicorn \
-    gunicorn==20.1.0 \
-    && rm -rf /gunicorn/*
-
-
-FROM base-app AS stormpiper
-COPY --from=server-env /opt/venv /opt/venv
-COPY ./stormpiper/gunicorn_conf.py /gunicorn_conf.py
-EXPOSE 80
 
 
 FROM base-builder AS stormpiper-unpinned

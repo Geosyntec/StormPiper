@@ -1,11 +1,4 @@
 services:
-  stormpiper:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: stormpiper
-    image: gcr.io/tacoma-app/stormpiper:${VERSION:-latest}
-
   stormpiper-pod:
     build:
       context: .
