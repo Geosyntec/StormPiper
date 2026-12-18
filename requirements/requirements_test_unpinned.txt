@@ -1,5 +1,6 @@
 pytest
 pytest-asyncio
+pytest-timeout
 coverage
 ruff
 pymcdm>=1.1.0

@@ -16,6 +16,7 @@ matplotlib==3.10.8
     # via pymcdm
 numpy==2.4.0
     # via
+    #   -c requirements/requirements.txt
     #   contourpy
     #   matplotlib
     #   pandas
@@ -23,10 +24,13 @@ numpy==2.4.0
     #   scipy
 packaging==25.0
     # via
+    #   -c requirements/requirements.txt
     #   matplotlib
     #   pytest
 pandas==2.3.3
-    # via pymcdm
+    # via
+    #   -c requirements/requirements.txt
+    #   pymcdm
 pillow==12.1.0
     # via matplotlib
 pluggy==1.6.0
@@ -36,28 +40,44 @@ pygments==2.19.2
 pymcdm==1.3.1
     # via -r requirements/requirements_test_unpinned.txt
 pyparsing==3.3.1
-    # via matplotlib
+    # via
+    #   -c requirements/requirements.txt
+    #   matplotlib
 pytest==9.0.2
     # via
     #   -r requirements/requirements_test_unpinned.txt
     #   pytest-asyncio
+    #   pytest-timeout
 pytest-asyncio==1.3.0
+    # via -r requirements/requirements_test_unpinned.txt
+pytest-timeout==2.4.0
     # via -r requirements/requirements_test_unpinned.txt
 python-dateutil==2.9.0.post0
     # via
+    #   -c requirements/requirements.txt
     #   matplotlib
     #   pandas
 pytz==2025.2
-    # via pandas
+    # via
+    #   -c requirements/requirements.txt
+    #   pandas
 ruff==0.14.11
     # via -r requirements/requirements_test_unpinned.txt
 scipy==1.16.3
-    # via pymcdm
+    # via
+    #   -c requirements/requirements.txt
+    #   pymcdm
 six==1.17.0
-    # via python-dateutil
+    # via
+    #   -c requirements/requirements.txt
+    #   python-dateutil
 tabulate==0.9.0
     # via pymcdm
 typing-extensions==4.15.0
-    # via pytest-asyncio
+    # via
+    #   -c requirements/requirements.txt
+    #   pytest-asyncio
 tzdata==2025.3
-    # via pandas
+    # via
+    #   -c requirements/requirements.txt
+    #   pandas
