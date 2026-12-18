@@ -7,6 +7,10 @@ concurrency =
     greenlet
 
 [report]
+# `coverage report` fails when the total is below this. The total was 93.56 on
+# 2026-12-18, with the two ArcGIS tests skipped. Raise it when the total rises.
+fail_under = 93.5
+precision = 2
 ignore_errors = True
 skip_empty = True
 omit =
