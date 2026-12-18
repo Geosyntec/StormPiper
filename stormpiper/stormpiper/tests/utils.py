@@ -1,7 +1,7 @@
 import json
 import time
 import uuid
-from functools import wraps
+from functools import cache, wraps
 from typing import Annotated
 
 import geopandas
@@ -28,14 +28,20 @@ from stormpiper.tests.data import _base
 hasher = PasswordHelper().hash
 
 
-def with_ee_login(func):
+@cache
+def ee_login():
     try:
         base_login()
     except Exception as _:  # pragma: no cover
         print("Not logged in to EE!")
 
+
+def with_ee_login(func):
+    """Logs in to Earth Engine when the first test that needs it runs, not at import."""
+
     @wraps(func)
     def wrapper(*args, **kwargs):
+        ee_login()
         return func(*args, **kwargs)
 
     return wrapper

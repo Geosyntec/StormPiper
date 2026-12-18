@@ -29,7 +29,6 @@ def test_tileserver_api_response(client, route):
         "/api/rest/tileserver/redirect/esri/11/355/821/a",
     ],
 )
-@test_utils.with_ee_login
 def test_redirect_tileserver_api_response(client_local, route):
     client = client_local
     user_token = test_utils.user_token(client)
