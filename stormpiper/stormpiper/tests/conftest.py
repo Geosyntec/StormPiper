@@ -1,4 +1,6 @@
 import uuid
+from collections.abc import Iterator
+from functools import cache
 
 import pytest
 from fastapi.testclient import TestClient
@@ -41,66 +43,56 @@ def app(db):
     return app
 
 
-@pytest.fixture
-def readonly_token(app):
-    token = ""
+@pytest.fixture(scope="session")
+def access_token(app):
+    # A login checks an Argon2 hash, which is slow, so each user logs in once a run.
+    @cache
+    def get(login) -> str:
+        with new_client(app) as client:
+            return login(client)["access_token"]
+
+    return get
+
+
+def logged_in(app, access_token: str) -> Iterator[TestClient]:
     with new_client(app) as client:
-        user_token = utils.reader_token(client)
-        client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
-        readonly_user_data = utils.get_my_data(client)
-        token = readonly_user_data.get("readonly_token", None)
-    return token
-
-
-@pytest.fixture
-def public_token(app):
-    token = ""
-    with new_client(app) as client:
-        user_token = utils.public_token(client)
-        client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
-        readonly_user_data = utils.get_my_data(client)
-        token = readonly_user_data.get("readonly_token", None)
-    return token
-
-
-@pytest.fixture
-def client(app):
-    with new_client(app) as client:
-        user_token = utils.user_token(client)
-        client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
+        client.headers = {"Authorization": f"Bearer {access_token}"}
         yield client
 
 
 @pytest.fixture
-def admin_client(app):
-    with new_client(app) as client:
-        user_token = utils.admin_token(client)
-        client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
-        yield client
+def readonly_token(readonly_client):
+    return utils.get_my_data(readonly_client).get("readonly_token", None)
 
 
 @pytest.fixture
-def user_admin_client(app):
-    with new_client(app) as client:
-        user_token = utils.user_admin_token(client)
-        client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
-        yield client
+def public_token(reg_public_client):
+    return utils.get_my_data(reg_public_client).get("readonly_token", None)
 
 
 @pytest.fixture
-def readonly_client(app):
-    with new_client(app) as client:
-        user_token = utils.reader_token(client)
-        client.headers = {"Authorization": f"Bearer {user_token['access_token']}"}
-        yield client
+def client(app, access_token):
+    yield from logged_in(app, access_token(utils.user_token))
 
 
 @pytest.fixture
-def reg_public_client(app):
-    with new_client(app) as client:
-        token = utils.public_token(client)
-        client.headers = {"Authorization": f"Bearer {token['access_token']}"}
-        yield client
+def admin_client(app, access_token):
+    yield from logged_in(app, access_token(utils.admin_token))
+
+
+@pytest.fixture
+def user_admin_client(app, access_token):
+    yield from logged_in(app, access_token(utils.user_admin_token))
+
+
+@pytest.fixture
+def readonly_client(app, access_token):
+    yield from logged_in(app, access_token(utils.reader_token))
+
+
+@pytest.fixture
+def reg_public_client(app, access_token):
+    yield from logged_in(app, access_token(utils.public_token))
 
 
 @pytest.fixture
