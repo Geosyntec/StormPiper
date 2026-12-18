@@ -29,8 +29,11 @@ def db():
     yield
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def app(db):
+    # One app for the whole run, because building it is slow. Its rate limiter
+    # counts each client address on its own, and `new_client` gives every client
+    # a new address, so tests do not use up each other's limits.
     # The clients of this app each run their own event loop, and neither the
     # database session nor the rate limiter's redis connection can change loops.
     app = create_app(ratelimit_backend=MemoryBackend())

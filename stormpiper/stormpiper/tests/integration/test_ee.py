@@ -82,9 +82,9 @@ def test_ee_routes_require_reader(client_lookup, client_name, route):
         "/api/rest/tileserver/redirect/carto-db/9/89/206/evil.example",
     ],
 )
-def test_tileserver_rejects_free_text_subdomain(app, client, route):
+def test_tileserver_rejects_free_text_subdomain(app, client, route, monkeypatch):
     # The real registry needs Earth Engine. This test only checks `s`.
-    app.dependency_overrides[get_tile_registry] = lambda: {}
+    monkeypatch.setitem(app.dependency_overrides, get_tile_registry, lambda: {})
     response = client.get(route, follow_redirects=False)
     assert response.status_code == 422, response.text
 
