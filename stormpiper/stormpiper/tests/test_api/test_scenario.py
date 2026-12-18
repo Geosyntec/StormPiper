@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 
@@ -195,6 +196,60 @@ def test_scenario_details(client, id_, field, rsp_status, rsp_data):
     assert response.status_code == rsp_status, response.content
     if rsp_data:
         assert response.json() == rsp_data, response.content
+
+
+DELIN_ONLY_ID = "00000000-0000-4000-8000-000000000001"
+DELIN_ONLY = next(s for s in test_utils.tacoma_scenarios() if s["name"] == "delin only")
+
+
+@pytest.mark.parametrize(
+    "field, exp",
+    [
+        ("id", DELIN_ONLY_ID),  # a UUID comes back as text
+        ("info", None),  # an empty field comes back as null
+        ("loading_hash", DELIN_ONLY["loading_hash"]),
+        ("input", DELIN_ONLY["input"]),  # a JSON object, numbers unchanged
+        ("lgu_load", DELIN_ONLY["lgu_load"]),  # a JSON list, numbers unchanged
+    ],
+)
+def test_scenario_details_json(client, field, exp):
+    response = client.get(f"/api/rest/scenario/{DELIN_ONLY_ID}/{field}")
+
+    assert response.status_code == 200, response.content
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == exp, response.content
+
+
+@pytest.mark.parametrize("field", ["time_created", "result_time_updated"])
+def test_scenario_details_datetime(client, field):
+    response = client.get(f"/api/rest/scenario/{DELIN_ONLY_ID}/{field}")
+
+    assert response.status_code == 200, response.content
+    # The front end parses this text, e.g. "2026-12-18T05:54:44.138290+00:00".
+    iso_utc = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?\+00:00"
+    assert re.fullmatch(iso_utc, response.json()), response.content
+
+
+def test_scenario_saved_again_unchanged_keeps_hashes(client):
+    route = "/api/rest/scenario"
+    blob = {"name": "saved again", "input": DELIN_ONLY["input"]}
+    route_id = f"{route}/{client.post(route, json=blob).json()['id']}"
+
+    def save_again():
+        stored = client.get(route_id).json()["input"]
+        response = client.patch(route_id, json={"input": stored})
+        assert response.status_code == 200, response.content
+        return response.json()
+
+    before = save_again()  # the first save rewrites the delineations
+    after = save_again()
+
+    ## cleanup
+    client.delete(route_id)
+
+    # A changed hash clears the scenario's results, so they must be solved again.
+    for k in ["input_hash", "loading_hash", "input_time_updated"]:
+        assert after[k] == before[k], k
 
 
 @pytest.mark.parametrize(
