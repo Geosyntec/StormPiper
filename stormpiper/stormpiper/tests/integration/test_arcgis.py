@@ -9,6 +9,7 @@ def test_fetch_delin():
     assert len(df) > 50
 
 
+@pytest.mark.skip(reason="Tacoma GIS broke this; fix in new year")
 @pytest.mark.integration
 def test_fetch_tmnt():
     df = arcgis.get_tmnt_facilities()
@@ -21,6 +22,7 @@ def test_fetch_subbasin_metrics():
     assert len(df) > 50
 
 
+@pytest.mark.skip(reason="Tacoma GIS broke this; fix in new year")
 @pytest.mark.integration
 def test_fetch_subbasins():
     df = arcgis.get_subbasins_with_metrics()
