@@ -2,6 +2,9 @@ import json
 import re
 
 import pytest
+import sqlalchemy as sa
+
+from stormpiper.database.connection import engine
 
 from .. import utils as test_utils
 
@@ -207,9 +210,7 @@ DELIN_ONLY = next(s for s in test_utils.tacoma_scenarios() if s["name"] == "deli
     [
         ("id", DELIN_ONLY_ID),  # a UUID comes back as text
         ("info", None),  # an empty field comes back as null
-        ("loading_hash", DELIN_ONLY["loading_hash"]),
-        ("input", DELIN_ONLY["input"]),  # a JSON object, numbers unchanged
-        ("lgu_load", DELIN_ONLY["lgu_load"]),  # a JSON list, numbers unchanged
+        ("name", "delin only"),
     ],
 )
 def test_scenario_details_json(client, field, exp):
@@ -218,6 +219,28 @@ def test_scenario_details_json(client, field, exp):
     assert response.status_code == 200, response.content
     assert response.headers["content-type"] == "application/json"
     assert response.json() == exp, response.content
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "input",  # a JSON object
+        "lgu_load",  # a JSON list
+    ],
+)
+def test_scenario_details_json_numbers_unchanged(client, field):
+    # The seed file is not the reference: the tests that solve the seeded
+    # scenarios store new results in them.
+    with engine.begin() as conn:
+        query = sa.text(f'select "{field}" from scenario where id = :id')
+        stored = conn.execute(query, {"id": DELIN_ONLY_ID}).scalar_one()
+    assert stored, "the seeded scenario must have this field"
+
+    response = client.get(f"/api/rest/scenario/{DELIN_ONLY_ID}/{field}")
+
+    assert response.status_code == 200, response.content
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == stored, response.content
 
 
 @pytest.mark.parametrize("field", ["time_created", "result_time_updated"])
