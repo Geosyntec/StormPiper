@@ -42,6 +42,10 @@ def test_chart_data(client):
     rjson = response.json()
     assert len(rjson) > 1, (rjson, response.content)
 
+    # the chart gets the same table that the facility stores
+    facility = client.get(f"/api/rest/tmnt_attr/{node_id}").json()
+    assert rjson == facility["present_value_chart_table"], response.content
+
     ## cleanup
     empty_blob = {k: None for k in data.keys()}
     route = f"/api/rest/tmnt_attr/{node_id}"
