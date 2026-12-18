@@ -1,5 +1,5 @@
 MAKEFLAGS += --silent
-.PHONY: clean clean-test clean-pyc clean-build restart test develop up down dev-server help build
+.PHONY: clean clean-test clean-pyc clean-build restart test test-all develop up down dev-server help build
 .DEFAULT_GOAL := help
 define BROWSER_PYSCRIPT
 import os, webbrowser, sys
@@ -84,7 +84,10 @@ build: ## build the docker-stack.yml file
 restart: ## restart the redis server and the background workers
 	docker compose restart redis bg_worker beat_worker
 
-test: stack-test ## run tests quickly with the default Python
+test: stack-test ## run the tests that call no outside service
+	bash scripts/test.sh -m "not integration"
+
+test-all: stack-test ## run every test, including those that call Earth Engine, ArcGIS and the email service
 	bash scripts/test.sh
 
 lint: clean

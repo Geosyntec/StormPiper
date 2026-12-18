@@ -10,6 +10,7 @@ async def email_clients():
         yield client
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "template", ["reset_password", "request_verify", "welcome_verify", "error_message"]
