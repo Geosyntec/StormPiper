@@ -11,10 +11,11 @@ from fastapi import Depends
 from fastapi_users.password import PasswordHelper
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import NullPool
 
 from stormpiper.core.config import settings
 from stormpiper.database import utils
-from stormpiper.database.connection import engine_params, get_session
+from stormpiper.database.connection import get_session
 from stormpiper.database.schemas.base import Base, User
 from stormpiper.database.schemas.globals import GlobalSetting
 from stormpiper.database.schemas.scenario import Scenario
@@ -267,15 +268,18 @@ def poll_testclient_url(testclient, url, timeout=5, verbose=False):  # pragma: n
     return
 
 
+# Each test client runs its own event loop, and a pooled asyncpg connection cannot
+# move between loops. NullPool closes the connection when the session closes.
+async_engine = create_async_engine(settings.DATABASE_URL_ASYNC, poolclass=NullPool)
+
+async_session_maker = sessionmaker(
+    bind=async_engine,  # type: ignore
+    class_=AsyncSession,
+    expire_on_commit=False,
+)
+
+
 async def get_async_session():
-    async_engine = create_async_engine(settings.DATABASE_URL_ASYNC, **engine_params)
-
-    async_session_maker = sessionmaker(
-        bind=async_engine,  # type: ignore
-        class_=AsyncSession,
-        expire_on_commit=False,
-    )
-
     async with async_session_maker() as session:  # type: ignore
         yield session
 
