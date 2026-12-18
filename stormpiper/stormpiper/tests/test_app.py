@@ -66,6 +66,20 @@ API_ROUTES = [
 ]
 
 
+# If API_ROUTES misses the routes of the included routers, the test after this
+# one still passes, and checks almost nothing.
+@pytest.mark.parametrize(
+    "method, route",
+    [
+        ("GET", "/api/rest/tmnt_facility/"),
+        ("GET", "/api/rest/users/{id}"),  # its router is included in a router
+        ("GET", "/api/rpc/ping_background"),
+    ],
+)
+def test_api_routes_has_included_routes(method, route):
+    assert (method, route) in API_ROUTES
+
+
 @pytest.mark.parametrize("method, route", API_ROUTES)
 def test_api_route_refuses_public_users(reg_public_client, method, route):
     path = re.sub(r"{[^}]+}", str(uuid4()), route)
