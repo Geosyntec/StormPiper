@@ -2,19 +2,14 @@
 
 name: Test
 
-# Controls when the action will run. Triggers the workflow on push or pull request
-# events but only for the main branch
+# Runs on pull requests. On main and on a release, push_to_gar.yml calls this
+# workflow first and pushes the images only when it passes.
 on:
-  push:
-    paths-ignore:
-      - "ipynb/**"
-      - "k8s/**"
-    branches:
-      - main
   pull_request:
     paths-ignore:
       - "ipynb/**"
       - "k8s/**"
+  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
