@@ -3,7 +3,7 @@ COPY ./stormpiper/redis.conf /redis.conf
 CMD ["redis-server", "/redis.conf"]
 
 
-FROM postgis/postgis:14-3.5 AS postgis
+FROM postgis/postgis:18-3.6 AS postgis
 
 
 FROM node:24.10-trixie AS build-frontend
