@@ -110,3 +110,20 @@ jobs:
 
       - name: upload coverage
         uses: codecov/codecov-action@v3
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stormpiper/stormpiper/spa
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - run: npm ci
+
+      # fails when a test fails or coverage is below the floor in vite.config.js
+      - run: npm test -- --coverage
