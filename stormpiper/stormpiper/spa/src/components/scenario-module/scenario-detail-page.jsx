@@ -4,9 +4,6 @@ import { useParams } from "react-router-dom";
 import {
   Box,
   Card,
-  Dialog,
-  List,
-  ListItem,
   Typography,
   Button,
   Snackbar,
@@ -18,6 +15,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { ScenarioBMPDetailResults } from "./scenario-bmp-results";
 import { ScenarioDelineationDetailResults } from "./scenario-delin-results";
 import { TwoColGrid, FullSpan, HalfSpan } from "../base/two-col-grid";
+import { SaveErrorDialog } from "../base/save-error-dialog";
 import ScenarioCreateMap from "./scenario-create-map";
 import { ScenarioDelineationForm } from "./scenario-create-delineation-form";
 import { ScenarioBMPForm } from "./scenario-bmp-detail-form";
@@ -315,39 +313,6 @@ export default function ScenarioDetailPage({ setDrawerButtonList }) {
     return response;
   }
 
-  function _renderErrorHeader(msg) {
-    let beginningText = /[0-9]*\svalidation (error[s]*)/g;
-    let header = msg.match(beginningText);
-    if (header) {
-      return header[0];
-    } else {
-      return msg;
-    }
-  }
-
-  function _getErrorList(msg) {
-    let errorList = [];
-
-    //Find the number of errors so that we know
-    let errorNum = 0;
-    let nums = msg.match(/[0-9]*/g);
-    if (nums) {
-      errorNum = parseInt(nums[0]);
-    }
-
-    //Isolate just the list of errors
-    let beginningText = /[0-9]*\svalidation (error[s]*\sfor\s\w*\s)/g;
-    msg = msg.replaceAll(beginningText, "");
-
-    let err = msg.match(/([\w\s.;=_]*)\([\w.=;\s]+\)/g);
-    if (err) {
-      err.map((e) => {
-        errorList.push(e.replace(/\([\w.=;\s]+\)/g, "")); //remove the error type in parantheses
-      });
-    }
-    return errorList;
-  }
-
   function createBMPResultsCSV() {
     if (
       !scenarioObject?.structural_tmnt_result ||
@@ -623,28 +588,12 @@ export default function ScenarioDetailPage({ setDrawerButtonList }) {
               )}
             </Box>
           </Card>
-          <Dialog
+          <SaveErrorDialog
             open={submissionError}
             onClose={() => setSubmissionError(false)}
-          >
-            <Box sx={{ p: 2 }}>
-              <Typography>
-                <strong>Error Saving BMP</strong>
-              </Typography>
-            </Box>
-            <Typography variant="caption" sx={{ py: 0, px: 2 }}>
-              {submissionErrorMsg && _renderErrorHeader(submissionErrorMsg)}
-            </Typography>
-            <List sx={{ mt: 0, pr: 1 }}>
-              {_getErrorList(submissionErrorMsg).map((msg, i) => {
-                return (
-                  <ListItem key={i}>
-                    <Typography variant="caption">{msg}</Typography>
-                  </ListItem>
-                );
-              })}
-            </List>
-          </Dialog>
+            title="Error Saving Scenario"
+            message={submissionErrorMsg}
+          />
         </HalfSpan>
         <HalfSpan>
           <Card
