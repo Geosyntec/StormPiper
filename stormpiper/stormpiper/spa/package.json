@@ -9,17 +9,21 @@
     "build": "vite build --base=/app",
     "preview": "vite preview",
     "watch": "vite build --watch --base=/app --mode production",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run"
   },
   "devDependencies": {
+    "@testing-library/react": "^12.1.5",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
     "rollup-plugin-analyzer": "^4.0.0",
     "rollup-plugin-polyfill-node": "^0.13.0",
     "typescript": "^5.9.3",
-    "vite": "^7.2.6"
+    "vite": "^7.2.6",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@deck.gl/core": "^8.8.12",

@@ -1,0 +1,111 @@
+{
+  "components": {
+    "schemas": {
+      "ResultView": {
+        "properties": {
+          "node_id": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Node Id"},
+          "epoch": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Epoch"},
+          "node_type": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Node Type"},
+          "facility_type": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Facility Type"},
+          "captured_pct": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Captured Pct"},
+          "treated_pct": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Treated Pct"},
+          "retained_pct": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Retained Pct"},
+          "bypassed_pct": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Bypassed Pct"},
+          "TSS_load_lbs_inflow": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tss Load Lbs Inflow"},
+          "TSS_load_lbs_removed": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tss Load Lbs Removed"},
+          "TN_load_lbs_inflow": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tn Load Lbs Inflow"},
+          "TN_load_lbs_removed": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tn Load Lbs Removed"},
+          "TP_load_lbs_inflow": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tp Load Lbs Inflow"},
+          "TP_load_lbs_removed": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tp Load Lbs Removed"},
+          "TZn_load_lbs_inflow": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tzn Load Lbs Inflow"},
+          "TZn_load_lbs_removed": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tzn Load Lbs Removed"},
+          "TCu_load_lbs_inflow": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tcu Load Lbs Inflow"},
+          "TCu_load_lbs_removed": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tcu Load Lbs Removed"},
+          "DEHP_load_lbs_inflow": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Dehp Load Lbs Inflow"},
+          "DEHP_load_lbs_removed": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Dehp Load Lbs Removed"},
+          "PHE_load_lbs_inflow": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Phe Load Lbs Inflow"},
+          "PHE_load_lbs_removed": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Phe Load Lbs Removed"},
+          "PYR_load_lbs_inflow": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Pyr Load Lbs Inflow"},
+          "PYR_load_lbs_removed": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Pyr Load Lbs Removed"}
+        },
+        "type": "object",
+        "title": "ResultView"
+      },
+      "TMNTView": {
+        "properties": {
+          "node_id": {"type": "string", "title": "Node Id"},
+          "basinname": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Basinname"},
+          "subbasin": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Subbasin"},
+          "facilitytype": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Facilitytype"},
+          "facility_type": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Facility Type"}
+        },
+        "type": "object",
+        "title": "TMNTView"
+      },
+      "SubbasinInfoView": {
+        "properties": {
+          "node_id": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Node Id"},
+          "subbasin": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Subbasin"},
+          "basinname": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Basinname"},
+          "epoch": {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Epoch"},
+          "runoff_depth_inches": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Runoff Depth Inches"},
+          "runoff_volume_cuft": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Runoff Volume Cuft"},
+          "TSS_load_lbs_reduced": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tss Load Lbs Reduced"},
+          "TSS_load_pct_reduced": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Tss Load Pct Reduced"}
+        },
+        "type": "object",
+        "title": "SubbasinInfoView"
+      },
+      "TMNTFacilityCostPatch": {
+        "properties": {
+          "capital_cost": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Capital Cost"},
+          "capital_cost_basis_year": {"anyOf": [{"type": "integer"}, {"type": "number"}, {"type": "null"}], "title": "Capital Cost Basis Year"},
+          "om_cost_per_yr": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Om Cost Per Yr"},
+          "om_cost_basis_year": {"anyOf": [{"type": "integer"}, {"type": "number"}, {"type": "null"}], "title": "Om Cost Basis Year"},
+          "install_year": {"anyOf": [{"type": "integer"}, {"type": "number"}, {"type": "null"}], "title": "Install Year"},
+          "replacement_cost": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Replacement Cost"},
+          "lifespan_yrs": {"anyOf": [{"type": "number"}, {"type": "integer"}, {"type": "null"}], "title": "Lifespan Yrs"}
+        },
+        "type": "object",
+        "title": "TMNTFacilityCostPatch"
+      },
+      "NTFacility": {
+        "properties": {
+          "node_id": {"type": "string", "title": "Node Id"},
+          "facility_type": {"type": "string", "title": "Facility Type"}
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": ["node_id", "facility_type"],
+        "title": "NTFacility"
+      },
+      "SimpleTmntFacility": {
+        "properties": {
+          "node_id": {"type": "string", "title": "Node Id"},
+          "facility_type": {"type": "string", "title": "Facility Type"},
+          "captured_pct": {"type": "number", "title": "Captured Pct", "default": 0.0},
+          "retained_pct": {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Retained Pct"}
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": ["node_id", "facility_type"],
+        "title": "SimpleTmntFacility"
+      },
+      "TmntFacility": {
+        "properties": {
+          "node_id": {"type": "string", "title": "Node Id"},
+          "facility_type": {"type": "string", "title": "Facility Type"},
+          "ref_data_key": {"type": "string", "title": "Ref Data Key"},
+          "design_storm_depth_inches": {"type": "number", "exclusiveMinimum": 0.0, "title": "Design Storm Depth Inches"},
+          "eliminate_all_dry_weather_flow_override": {"type": "boolean", "title": "Eliminate All Dry Weather Flow Override", "default": false},
+          "total_volume_cuft": {"type": "number", "exclusiveMinimum": 0.0, "title": "Total Volume Cuft"},
+          "area_sqft": {"type": "number", "exclusiveMinimum": 0.0, "title": "Area Sqft"},
+          "media_filtration_rate_inhr": {"type": "number", "exclusiveMinimum": 0.0, "title": "Media Filtration Rate Inhr"}
+        },
+        "type": "object",
+        "required": ["node_id", "facility_type", "ref_data_key", "design_storm_depth_inches", "total_volume_cuft", "area_sqft", "media_filtration_rate_inhr"],
+        "title": "TmntFacility"
+      }
+    }
+  }
+}

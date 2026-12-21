@@ -1,0 +1,22 @@
+[
+  {
+    "node_id": "SB_FL_01",
+    "subbasin": "FL_01",
+    "basinname": "FLETT CREEK",
+    "epoch": "1980s",
+    "runoff_depth_inches": 12.03639613984213,
+    "runoff_volume_cuft": 21918960.899996653,
+    "TSS_load_lbs_reduced": 18135.399822341606,
+    "TSS_load_pct_reduced": 49.66
+  },
+  {
+    "node_id": "SB_FL_02",
+    "subbasin": "FL_02",
+    "basinname": "FLETT CREEK",
+    "epoch": "1980s",
+    "runoff_depth_inches": 10.735366176222252,
+    "runoff_volume_cuft": 36832554.49526289,
+    "TSS_load_lbs_reduced": 38237.07005987994,
+    "TSS_load_pct_reduced": 49.9
+  }
+]
