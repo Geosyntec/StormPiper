@@ -9,6 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test, vi } from "vitest";
 
 import { ScenarioInfoTable } from "../components/scenario-module/scenario-info-table";
+import refusal from "./data/scenario_refusal.json";
 import { serve } from "./serve";
 
 const SOLVED = "00000000-0000-4000-8000-000000000003";
@@ -166,4 +167,22 @@ test("copy posts the scenario again as JSON, with '(copy)' in its name", async (
   expect(request.method).toBe("POST");
   expect(request.headers["Content-type"]).toBe("application/json");
   expect(JSON.parse(request.body).name).toBe("empty scenario (copy)");
+});
+
+test("a copy the API refuses shows what the API said", async () => {
+  serve({ "/api/rest/scenario/": Response.json(refusal, { status: 422 }) });
+  renderTable();
+
+  fireEvent.click(
+    within(row(EMPTY)).getByRole("menuitem", { name: "Copy Entry" }),
+  );
+  const dialog = within(await screen.findByRole("dialog"));
+
+  expect(dialog.getByText("Error Copying Scenario")).toBeTruthy();
+  expect(dialog.getByText("1 validation error")).toBeTruthy();
+  expect(
+    dialog.getByText(
+      "Assertion failed, retained must equal captured for retention BMPs",
+    ),
+  ).toBeTruthy();
 });
