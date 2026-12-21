@@ -5,6 +5,7 @@ import ListAltIcon from "@mui/icons-material/ListAlt";
 import { TwoColGrid, HalfSpan } from "../base/two-col-grid";
 import ScenarioCreateMap from "./scenario-create-map";
 import { ScenarioCreateStepper } from "./scenario-create-stepper";
+import { SaveErrorDialog } from "../base/save-error-dialog";
 import { api_fetch } from "../../utils/utils";
 
 export default function ScenarioCreatePage({ setDrawerButtonList }) {
@@ -29,6 +30,7 @@ export default function ScenarioCreatePage({ setDrawerButtonList }) {
     features: [],
   });
   const [mapMode, setMapMode] = useState("default");
+  const [submissionError, setSubmissionError] = useState("");
   const [scenarioObject, setScenarioObject] = useState({
     name: "",
     info: {
@@ -107,8 +109,10 @@ export default function ScenarioCreatePage({ setDrawerButtonList }) {
           navigate(`/app/scenario/${resp.id}`);
         } else {
           console.warn("submission failure", resp);
+          setSubmissionError(resp.detail);
         }
-      });
+      })
+      .catch((err) => setSubmissionError(err.message));
 
     return response;
   }
@@ -146,6 +150,12 @@ export default function ScenarioCreatePage({ setDrawerButtonList }) {
             handleSubmit={_handleSubmit}
           />
         </Card>
+        <SaveErrorDialog
+          open={Boolean(submissionError)}
+          onClose={() => setSubmissionError("")}
+          title="Error Creating Scenario"
+          message={submissionError}
+        />
       </HalfSpan>
       <HalfSpan>
         <Card
