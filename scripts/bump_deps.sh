@@ -14,7 +14,7 @@ set -e
 
 pip install -U "uv>=0.9,<0.10"
 
-python_version=3.11.14
+python_version=3.14.11
 
 upgrades=(--upgrade)
 if [ $# -gt 0 ]; then

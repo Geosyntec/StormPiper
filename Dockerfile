@@ -14,7 +14,7 @@ COPY ./stormpiper/stormpiper/spa /app/
 RUN npm run build
 
 
-FROM python:3.11.14-slim-trixie AS core-runtime
+FROM python:3.14.11-slim-trixie AS core-runtime
 RUN apt-get update -y \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /stormpiper
@@ -33,7 +33,7 @@ COPY --from=build-frontend /app/build /stormpiper/stormpiper/spa/build
 RUN chmod +x /start-pod.sh /start-reload.sh /start-test-container.sh
 
 
-FROM python:3.11.14-trixie AS base-builder
+FROM python:3.14.11-trixie AS base-builder
 RUN apt-get update -y \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean \
@@ -48,7 +48,7 @@ RUN mkdir /core \
     -r /requirements.txt
 
 
-FROM python:3.11.14-slim-trixie AS core-env
+FROM python:3.14.11-slim-trixie AS core-env
 RUN pip install -U pip wheel setuptools
 COPY --from=builder /core /core
 COPY ./requirements/requirements.txt /requirements.txt

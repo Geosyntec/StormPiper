@@ -46,7 +46,7 @@ brotli==1.2.0
     #   brotli-asgi
 brotli-asgi==1.6.0
     # via -r requirements/requirements_unpinned.txt
-celery==5.6.2
+celery==5.6.3
     # via -r requirements/requirements_unpinned.txt
 certifi==2026.1.4
     # via
@@ -193,7 +193,7 @@ networkx==3.4.2
     # via
     #   -r requirements/requirements_unpinned.txt
     #   nereid-engine
-numpy==2.4.0
+numpy==2.4.6
     # via
     #   -r requirements/requirements_unpinned.txt
     #   geopandas
@@ -345,19 +345,15 @@ tenacity==9.1.2
     # via -r requirements/requirements_unpinned.txt
 typing-extensions==4.15.0
     # via
-    #   aiosignal
     #   alembic
     #   altair
-    #   anyio
     #   fastapi
     #   flexcache
     #   flexparser
     #   pint
     #   pydantic
     #   pydantic-core
-    #   referencing
     #   sqlalchemy
-    #   starlette
     #   typing-inspection
 typing-inspection==0.4.2
     # via
