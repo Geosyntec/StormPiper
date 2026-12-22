@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends
+from fastapi.routing import APIRoute
 from pydantic import ConfigDict
 from sqlalchemy import select
 
@@ -55,45 +56,37 @@ async def rotate_readonly_token(
     return user_
 
 
-router.include_router(
-    fastapi_users.get_users_router(models.UserRead, models.UserUpdate)
+users_router = fastapi_users.get_users_router(models.UserRead, models.UserUpdate)
+users_routes = {r.name: r for r in users_router.routes if isinstance(r, APIRoute)}
+
+# fastapi-users only checks that the caller is active, or a superuser. The role checks
+# are added to its routes here, before the router is included: from FastAPI 0.137 the
+# included routes are no longer in `router.routes`, so they cannot be changed afterwards.
+for name, checks in {
+    # read another user
+    "users:user": [user_role_ge_user_admin],
+    # change another user
+    "users:patch_user": [
+        user_role_ge_user_admin,
+        user_role_ge_other_user,
+        check_protect_role_field,
+    ],
+    # remove a user
+    "users:delete_user": [user_role_ge_user_admin, user_role_ge_other_user],
+    # change oneself
+    "users:patch_current_user": [check_protect_role_field],
+}.items():
+    users_routes[name].dependencies.extend(Depends(check) for check in checks)
+
+router.include_router(users_router)
+
+
+@router.get(
+    "/",
+    response_model=list[UserResponse],
+    name="users:get_users",
+    dependencies=[Depends(user_role_ge_user_admin)],
 )
-
-
-@router.get("/", response_model=list[UserResponse], name="users:get_users")
 async def get_users(db: AsyncSessionDB):
     result = await db.execute(select(User))
     return result.scalars().all()
-
-
-for r in router.routes:
-    n = getattr(r, "name", None)
-    deps = getattr(r, "dependencies", [])
-
-    # routes that read other users
-    if n in [
-        "users:user",
-        "users:get_users",
-    ]:
-        deps.append(Depends(user_role_ge_user_admin))
-
-    # routes that change another user
-    if n in [
-        "users:patch_user",
-    ]:
-        deps.append(Depends(user_role_ge_user_admin))
-        deps.append(Depends(user_role_ge_other_user))
-        deps.append(Depends(check_protect_role_field))
-
-    # routes that remove a user
-    if n in [
-        "users:delete_user",
-    ]:
-        deps.append(Depends(user_role_ge_user_admin))
-        deps.append(Depends(user_role_ge_other_user))
-
-    # routes that change oneself
-    if n in [
-        "users:patch_current_user",
-    ]:
-        deps.append(Depends(check_protect_role_field))
