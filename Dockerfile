@@ -6,7 +6,7 @@ CMD ["redis-server", "/redis.conf"]
 FROM postgis/postgis:18-3.6 AS postgis
 
 
-FROM node:24.10-trixie AS build-frontend
+FROM node:26.15-trixie AS build-frontend
 WORKDIR /app
 COPY ./stormpiper/stormpiper/spa/package*.json /app/
 RUN npm ci
