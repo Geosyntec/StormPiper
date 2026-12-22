@@ -61,7 +61,7 @@ async def validate_scenario(
 
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 
@@ -111,7 +111,7 @@ async def delete_scenario(id: str, db: AsyncSessionDB):
         _ = await crud.scenario.remove(db=db, id=id)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 
@@ -164,7 +164,7 @@ async def update_scenario(
         await db.rollback()
         # raise
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
     logger.info(f"SCENARIO: Updated scenario with id: {attr.id}")
@@ -202,7 +202,7 @@ async def create_scenario(
         attr = await crud.scenario.create(db=db, new_obj=scenario)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 

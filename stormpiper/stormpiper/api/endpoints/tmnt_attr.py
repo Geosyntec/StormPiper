@@ -83,7 +83,7 @@ async def validate_tmnt_update(
 
     except Exception as e:  # pragma no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 
