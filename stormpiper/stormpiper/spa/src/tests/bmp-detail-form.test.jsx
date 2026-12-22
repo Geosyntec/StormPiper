@@ -79,9 +79,11 @@ test("a refused save shows what the facility model said", async () => {
   saveCapturedPct("850");
   const dialog = within(await screen.findByRole("dialog"));
 
-  dialog.getByText("Error Saving BMP");
-  dialog.getByText("1 validation error");
-  dialog.getByText(
-    "captured_pct Assertion failed, Error: This value must be a number between 0.0 - 100.0.",
-  );
+  expect(dialog.getByText("Error Saving BMP")).toBeTruthy();
+  expect(dialog.getByText("1 validation error")).toBeTruthy();
+  expect(
+    dialog.getByText(
+      "captured_pct Assertion failed, Error: This value must be a number between 0.0 - 100.0.",
+    ),
+  ).toBeTruthy();
 });
