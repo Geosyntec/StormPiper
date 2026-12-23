@@ -1,5 +1,7 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, ORJSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from sqlalchemy import select
 
 from stormpiper.apps.supersafe.users import user_role_ge_reader
@@ -37,7 +39,9 @@ async def get_chart_cost_timeseries(
     "/{node_id}/cost_timeseries/data",
     name="chart:get_chart_cost_timeseries_data",
 )
-async def get_chart_cost_timeseries_data(node_id: str, db: AsyncSessionDB):
+async def get_chart_cost_timeseries_data(
+    node_id: str, db: AsyncSessionDB
+) -> list[dict[str, Any]]:
     if node_id == "null":  # pragma: no cover
         raise HTTPException(
             status_code=404, detail="Null record requested. No data available."
@@ -61,4 +65,4 @@ async def get_chart_cost_timeseries_data(node_id: str, db: AsyncSessionDB):
             status_code=404, detail=f"Cost data not found for node_id={node_id}"
         )
 
-    return ORJSONResponse(content=data)
+    return data

@@ -3,7 +3,6 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 
@@ -86,7 +85,6 @@ async def get_scenario(
 
 @router.get(
     "/{id}/{field}",
-    response_class=ORJSONResponse,
     name="scenario:get_scenario_details",
 )
 async def get_scenario_details(*, id: str, field: str, db: AsyncSessionDB):

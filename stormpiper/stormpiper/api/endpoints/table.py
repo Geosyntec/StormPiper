@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends
 
 from stormpiper.apps.supersafe.users import user_role_ge_reader
@@ -12,7 +14,7 @@ router = APIRouter(dependencies=[Depends(user_role_ge_reader)])
 async def get_table_is_dirty(
     tablename: str,
     db: AsyncSessionDB,
-):
+) -> dict[str, Any]:
     response = {"is_dirty": True, "last_updated": "0"}
 
     is_dirty, last_updated = await async_is_dirty(tablename=tablename, db=db)
