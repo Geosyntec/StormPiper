@@ -95,6 +95,17 @@ RUN chmod gu+x /run-worker.sh /run-beat.sh /stormpiper/prestart-worker.sh
 CMD ["/run-worker.sh"]
 
 
+# The browser smoke test. The image holds the browsers of one Playwright version:
+# keep the tag the same as @playwright/test in the spa's package.json.
+FROM mcr.microsoft.com/playwright:v1.66.1-noble AS smoke
+WORKDIR /spa
+COPY ./stormpiper/stormpiper/spa/package*.json /spa/
+RUN npm ci --ignore-scripts
+COPY ./stormpiper/stormpiper/spa/playwright.config.js /spa/
+COPY ./stormpiper/stormpiper/spa/e2e /spa/e2e
+CMD ["npx", "playwright", "test"]
+
+
 FROM base-builder AS stormpiper-unpinned
 COPY ./requirements/requirements_unpinned.txt /requirements_unpinned.txt
 RUN pip install -r /requirements_unpinned.txt

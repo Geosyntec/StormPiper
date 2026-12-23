@@ -90,6 +90,14 @@ test: stack-test ## run the tests that call no outside service
 test-all: stack-test ## run every test, including those that call Earth Engine, ArcGIS and the email service
 	bash scripts/test.sh
 
+# The app runs in the test container and reloads on a code change, so a run can
+# use the one that an earlier run started.
+smoke: stack-test init-test ## run the browser smoke test of the front end; it seeds the test database
+	docker compose exec stormpiper-test python -c "from stormpiper.database.connection import engine; from stormpiper.tests.utils import seed_db; seed_db(engine)"
+	docker compose exec -d -e PRE_START_PATH=/stormpiper/prestart-tests.sh stormpiper-test bash /start-reload.sh
+	docker compose build smoke
+	docker compose run --rm smoke
+
 lint: clean
 	bash scripts/lint.sh
 
