@@ -1,5 +1,8 @@
-import json
 from hashlib import md5
+
+from pydantic_core import to_json
+
+from stormpiper.core.utils import sort_keys
 
 
 def generate_lock(
@@ -7,14 +10,8 @@ def generate_lock(
     task_args=None,
     task_kwargs=None,
     key_prefix="SINGLETONLOCK_",
-    json_encoder_class=None,
 ):
-    str_args = json.dumps(
-        task_args or [], sort_keys=True, cls=json_encoder_class, default=str
-    )
-    str_kwargs = json.dumps(
-        task_kwargs or {}, sort_keys=True, cls=json_encoder_class, default=str
-    )
-    task_hash = md5((task_name + str_args + str_kwargs).encode()).hexdigest()
-    key_prefix = key_prefix
+    args = to_json(sort_keys(task_args or []), fallback=str)
+    kwargs = to_json(sort_keys(task_kwargs or {}), fallback=str)
+    task_hash = md5(task_name.encode() + args + kwargs).hexdigest()
     return key_prefix + task_hash

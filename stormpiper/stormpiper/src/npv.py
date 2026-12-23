@@ -1,10 +1,10 @@
-import json
 from typing import Any
 
 import numpy
 import pandas
 from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
+from pydantic_core import from_json
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from stormpiper.core.config import default_global_cost_settings
@@ -278,8 +278,8 @@ def compute_bmp_pv(
         "present_value_total_cost": present_value_total_cost,
         "present_value_capital_cost": present_value_capital_cost,
         "present_value_om_cost": present_value_om_cost,
-        "present_value_cost_table": json.loads(pv_cost_table.to_json(orient="records")),
-        "present_value_chart_table": json.loads(
+        "present_value_cost_table": from_json(pv_cost_table.to_json(orient="records")),
+        "present_value_chart_table": from_json(
             pv_chart_table.to_json(orient="records")
         ),
     }

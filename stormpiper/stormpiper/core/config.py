@@ -1,9 +1,9 @@
-import json
 import secrets
 from pathlib import Path
 from typing import Literal
 
 from pydantic import AnyHttpUrl, field_validator
+from pydantic_core import from_json
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from stormpiper import __version__  # type: ignore
@@ -112,8 +112,8 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-external_resources: dict[str, dict] = json.loads(
-    (Path(__file__).parent / "external_resources.json").read_text()
+external_resources: dict[str, dict] = from_json(
+    (Path(__file__).parent / "external_resources.json").read_bytes()
 )
 
 

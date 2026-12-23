@@ -19,6 +19,8 @@ files were changed here. Each changed file has a notice at the top.
   auth route rate limits".
 - `auths/jwt.py` and `auths/session.py`: one `assert` in each is reformatted by
   the project's code formatter. The behaviour is the same.
+- `backends/redis.py` and `backends/slidingredis.py`: `pydantic_core` reads and
+  writes the JSON where upstream uses `json`. The behaviour is the same.
 
 To find the changes again, compare this folder with `ratelimit/` at upstream
 SHA `11b00dc`. When you update from upstream, apply these changes again and

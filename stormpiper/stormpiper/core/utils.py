@@ -4,9 +4,9 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from typing import Any
 
-import orjson
 import pandas
 from celery.result import AsyncResult
+from pydantic_core import to_json
 
 
 def columns_of_dtype(df: pandas.DataFrame, selector: str) -> list[str]:
@@ -96,6 +96,16 @@ def rgetattr(obj, attr, *args):
     return functools.reduce(_getattr, [obj] + attr.split("."))
 
 
+def sort_keys(data: Any) -> Any:
+    """Sort dict keys at every level; pydantic's `to_json` has no option for it."""
+    if isinstance(data, dict):
+        return {k: sort_keys(data[k]) for k in sorted(data)}
+    if isinstance(data, (list, tuple)):
+        return [sort_keys(item) for item in data]
+    return data
+
+
 def get_data_hash(jsonable_data: Any) -> str:
-    data = orjson.dumps(jsonable_data, option=orjson.OPT_SORT_KEYS)
+    # These hashes are stored, so the serialized bytes must not change.
+    data = to_json(sort_keys(jsonable_data), inf_nan_mode="null")
     return sha256(data).hexdigest()

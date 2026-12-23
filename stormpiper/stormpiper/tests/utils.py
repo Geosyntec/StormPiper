@@ -1,4 +1,3 @@
-import json
 import time
 import uuid
 from functools import cache, wraps
@@ -9,6 +8,7 @@ import pandas
 import sqlalchemy as sa
 from fastapi import Depends
 from fastapi_users.password import PasswordHelper
+from pydantic_core import from_json
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
@@ -226,9 +226,7 @@ def seed_tacoma_derived_tables(engine):
 
 
 def tacoma_scenarios() -> list[dict]:
-    with open(_base.datadir / "scenario.json") as fp:
-        scenarios = json.load(fp)
-        return scenarios
+    return from_json((_base.datadir / "scenario.json").read_bytes())
 
 
 def seed_tacoma_scenarios(engine):

@@ -1,8 +1,8 @@
-import json
 import re
 
 import pytest
 import sqlalchemy as sa
+from pydantic_core import to_json
 
 from stormpiper.database.connection import engine
 
@@ -413,7 +413,7 @@ def test_delin_only_scenario(client, blob):
     delineation_collection = scenario_data.get("input", {}).get(
         "delineation_collection", None
     )
-    scenario_data_dump = json.dumps(scenario_data, indent=2)
+    scenario_data_dump = to_json(scenario_data, indent=2).decode()
     assert delineation_collection is not None, scenario_data_dump
 
     features = delineation_collection.get("features", [])

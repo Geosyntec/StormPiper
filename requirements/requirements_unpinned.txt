@@ -49,7 +49,6 @@ starlette
 pydantic
 pydantic-settings
 httpx
-orjson
 uvicorn
 Jinja2
 email-validator

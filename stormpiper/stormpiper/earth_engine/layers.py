@@ -1,8 +1,10 @@
-import json
 import logging
 from functools import lru_cache
 
+from pydantic_core import from_json, to_json
+
 from stormpiper.core.config import settings, stormpiper_path
+from stormpiper.core.utils import sort_keys
 
 from .ee import Image
 from .loading import get_loading_layers
@@ -13,13 +15,13 @@ logger = logging.getLogger(__name__)
 
 def _init_url(layer_spec):  # pragma: no cover
     logger.debug("calling _init_url")
-    return __init_url(layer_spec_json=json.dumps(layer_spec, sort_keys=True))
+    return __init_url(layer_spec_json=to_json(sort_keys(layer_spec)).decode())
 
 
 @lru_cache
 def __init_url(layer_spec_json):  # pragma: no cover
     logger.debug("calling __init_url")
-    layer_spec = json.loads(layer_spec_json)
+    layer_spec = from_json(layer_spec_json)
     eeObject = layer_spec.get("layer", {}).get("eeObject")
     visParams = layer_spec.get("layer", {}).get("visParams")
 
@@ -41,7 +43,7 @@ def _init_layers():  # pragma: no cover
     logger.debug("calling _init_layers")
     layer_json = stormpiper_path / "data" / "ee" / "layers.json"
 
-    raw_layers = json.loads(layer_json.read_text())
+    raw_layers = from_json(layer_json.read_bytes())
     raw_layers.update(
         {
             # "tnc_runoff_mm": {
