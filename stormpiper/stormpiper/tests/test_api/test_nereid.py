@@ -1,4 +1,5 @@
 import pytest
+from fastapi.routing import iter_route_contexts
 
 from stormpiper.database.connection import get_async_session
 
@@ -16,7 +17,8 @@ GRAPH = {
 def nereid_db_session(app, monkeypatch):
     # nereid is mounted as an app of its own, so the overrides of `app` do not
     # reach it, and it needs the same database session override to check users.
-    nereid = next(route.app for route in app.routes if route.name == "nereid")
+    routes = iter_route_contexts(app.routes)
+    nereid = next(route.app for route in routes if route.name == "nereid")
     monkeypatch.setitem(
         nereid.dependency_overrides, get_async_session, test_utils.get_async_session
     )

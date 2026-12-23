@@ -2,7 +2,7 @@ import re
 from uuid import uuid4
 
 import pytest
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 
 import stormpiper.bg_worker as bg
 from stormpiper.factory import create_app
@@ -59,8 +59,8 @@ PUBLIC_USER_ROUTES = [
 ]
 API_ROUTES = [
     (method, route.path)
-    for route in create_app().routes
-    if isinstance(route, APIRoute) and route.path.startswith("/api")
+    for route in iter_route_contexts(create_app().routes)
+    if isinstance(route.original_route, APIRoute) and route.path.startswith("/api")
     for method in sorted(route.methods)
     if (method, route.path) not in PUBLIC_USER_ROUTES
 ]
