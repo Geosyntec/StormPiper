@@ -56,7 +56,7 @@ watchfiles
 # asgi-ratelimit
 
 pint
-nereid-engine @ https://github.com/Geosyntec/nereid/archive/v0.11.0.zip
+nereid-engine @ https://github.com/Geosyntec/nereid/archive/964cbec8b8a69e6c23f921f639350be9c4fde3e3.zip
 setuptools
 wheel
 
