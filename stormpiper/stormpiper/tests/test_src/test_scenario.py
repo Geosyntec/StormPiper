@@ -33,3 +33,16 @@ def test_scenario_solve_scenario_data(data, exp):
     updated_scenario = scenario.solve_scenario_data(data=valid_model.model_dump())
     for k, v in exp.items():
         assert updated_scenario[k] == v, (k, v, updated_scenario[k])
+
+
+# Celery releases a task's lock with the arguments it still holds after the solve. If
+# the solve changes them, the lock stays, and a retry gets the failed task back.
+def test_scenario_solve_does_not_change_its_data(db):
+    data = scenario_validator(scenario=deepcopy(TMNT_SCENARIO)).model_dump()
+    data["structural_tmnt_result"] = None
+    before = deepcopy(data)
+
+    solved = scenario.solve_scenario_data(data=data)
+
+    assert solved["structural_tmnt_result"]
+    assert data == before

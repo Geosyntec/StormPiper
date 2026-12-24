@@ -1,4 +1,5 @@
 import logging
+from copy import deepcopy
 
 import geopandas
 import pandas
@@ -87,6 +88,9 @@ def maybe_include_cost_effectiveness(data: dict) -> dict:
 
 def solve_scenario_data(data: dict, force=False, engine=None) -> dict:
     """if 'force' is false, then only missing fields will be filled."""
+    # Celery makes the task's lock from the caller's data, so it must not change.
+    data = deepcopy(data)
+
     input_ = data.get("input", None) or {}
     delin_collection = input_.get("delineation_collection", {})
     recalculate_loading = delin_collection and (
