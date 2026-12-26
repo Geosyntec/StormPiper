@@ -188,7 +188,7 @@ multidict==6.7.0
     #   yarl
 narwhals==2.15.0
     # via altair
-nereid-engine @ https://github.com/Geosyntec/nereid/archive/v0.11.0.zip
+nereid-engine @ https://github.com/Geosyntec/nereid/archive/964cbec8b8a69e6c23f921f639350be9c4fde3e3.zip
     # via -r requirements/requirements_unpinned.txt
 networkx==3.4.2
     # via
@@ -204,8 +204,6 @@ numpy==2.4.6
     #   shapely
 opentelemetry-api==1.46.2
     # via fastapi
-orjson==3.11.5
-    # via nereid-engine
 packaging==25.0
     # via
     #   altair
