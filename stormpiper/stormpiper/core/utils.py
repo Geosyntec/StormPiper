@@ -106,6 +106,6 @@ def sort_keys(data: Any) -> Any:
 
 
 def get_data_hash(jsonable_data: Any) -> str:
-    # These hashes are stored, so the serialized bytes must not change.
+    # Sorted, so that key order alone does not make a scenario look edited.
     data = to_json(sort_keys(jsonable_data), inf_nan_mode="null")
     return sha256(data).hexdigest()
