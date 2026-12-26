@@ -41,8 +41,6 @@ SQLAlchemy
 alembic
 
 celery[redis]
-kombu
-redis
 
 fastapi #<0.99.0
 starlette
