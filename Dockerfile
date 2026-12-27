@@ -51,15 +51,11 @@ RUN mkdir /core \
 FROM python:3.14.11-slim-trixie AS core-env
 RUN pip install -U pip wheel setuptools
 COPY --from=builder /core /core
-COPY ./requirements/requirements.txt /requirements.txt
 RUN python -m venv /opt/venv
 # Make sure we use the virtualenv:
 ENV PATH=/opt/venv/bin:$PATH
-RUN pip install \
-    --no-index \
-    --no-cache-dir \
-    --find-links=/core \
-    -r /requirements.txt \
+# The builder stage made a wheel for every pin, so nothing is resolved or built here.
+RUN pip install --no-index --no-cache-dir --no-deps /core/*.whl \
     && rm -rf /core/*
 
 

@@ -31,7 +31,7 @@ networkx
 
 scipy
 numpy
-pandas
+pandas<3
 # matplotlib
 
 pwdlib
@@ -55,8 +55,8 @@ watchfiles
 
 pint
 nereid-engine @ https://github.com/Geosyntec/nereid/archive/964cbec8b8a69e6c23f921f639350be9c4fde3e3.zip
-setuptools
-wheel
+# setuptools
+# wheel
 
 # pymcdm>=1.1.0
 
