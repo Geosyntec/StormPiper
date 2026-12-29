@@ -53,17 +53,21 @@ async def validate_tmnt_update(
     | TMNTFacilityPatch
     | STRUCTURAL_FACILITY_TYPE = Body(
         ...,
-        example={  # example required since default example is empty dict
-            "facility_type": "bioretention_with_partial_infiltration_simple",
-            "captured_pct": 80,
-            "retained_pct": 20,
-            "capital_cost": 450_000,  # $
-            "capital_cost_basis_year": 2023,
-            "om_cost_per_yr": 6000,  # $
-            "om_cost_basis_year": 2023,
-            "install_year": 2027,  # future project
-            "replacement_cost": 450000 / 2,  # incurred at end of lifespan.
-            "lifespan_yrs": 15,
+        openapi_examples={  # example required since default example is empty dict
+            "simple facility with costs": {
+                "value": {
+                    "facility_type": "bioretention_with_partial_infiltration_simple",
+                    "captured_pct": 80,
+                    "retained_pct": 20,
+                    "capital_cost": 450_000,  # $
+                    "capital_cost_basis_year": 2023,
+                    "om_cost_per_yr": 6000,  # $
+                    "om_cost_basis_year": 2023,
+                    "install_year": 2027,  # future project
+                    "replacement_cost": 450000 / 2,  # incurred at end of lifespan.
+                    "lifespan_yrs": 15,
+                }
+            }
         },
     ),
 ) -> TMNTUpdate:
@@ -97,7 +101,9 @@ async def validate_tmnt_update(
 async def patch_tmnt_attr(
     *,
     db: AsyncSessionDB,
-    node_id: str = Path(..., example="SWFA-100002"),
+    node_id: str = Path(
+        ..., openapi_examples={"t": {"summary": "t", "value": "SWFA-100002"}}
+    ),
     tmnt_update: TMNTUpdate = Depends(validate_tmnt_update),
 ):
     ex_obj = await crud.tmnt_attr.get(db=db, id=node_id)

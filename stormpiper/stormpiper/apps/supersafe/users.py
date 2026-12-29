@@ -63,16 +63,9 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
         client = request.state.sessions["user_email_session"]
 
         expires_at = (
-            max(
-                datetime.datetime.utcnow(),
-                datetime.datetime.utcnow()
-                + datetime.timedelta(
-                    seconds=self.reset_password_token_lifetime_seconds
-                ),
-            )
-            .replace(tzinfo=datetime.timezone.utc)
-            .isoformat()
-        )
+            datetime.datetime.now(datetime.UTC)
+            + datetime.timedelta(seconds=self.reset_password_token_lifetime_seconds)
+        ).isoformat()
 
         query = urllib.parse.urlencode({"token": token, "expires_at": expires_at})
         reset_url = str(request.url_for("home")) + f"/reset?{query}"
@@ -99,14 +92,9 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
         )
 
         expires_at = (
-            max(
-                datetime.datetime.utcnow(),
-                datetime.datetime.utcnow()
-                + datetime.timedelta(seconds=self.verification_token_lifetime_seconds),
-            )
-            .replace(tzinfo=datetime.timezone.utc)
-            .isoformat()
-        )
+            datetime.datetime.now(datetime.UTC)
+            + datetime.timedelta(seconds=self.verification_token_lifetime_seconds)
+        ).isoformat()
 
         query = urllib.parse.urlencode({"token": token, "expires_at": expires_at})
         verify_url = str(request.url_for("home")) + f"/verify?{query}"

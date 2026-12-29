@@ -1,4 +1,4 @@
-import asyncio
+import inspect
 import re
 from typing import Awaitable, Callable, Dict, Optional, Sequence, Tuple
 
@@ -42,7 +42,7 @@ class RateLimitMiddleware:
         self.authenticate = authenticate
         self.backend = backend
 
-        if not asyncio.iscoroutinefunction(self.authenticate):
+        if not inspect.iscoroutinefunction(self.authenticate):
             raise ValueError(f"invalid authenticate function: {self.authenticate}")
 
         assert isinstance(backend, BaseBackend), f"invalid backend: {self.backend}"

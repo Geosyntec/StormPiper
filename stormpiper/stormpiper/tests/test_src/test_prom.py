@@ -77,7 +77,9 @@ def test_prom_reference_impl():
 
     matrix = sub_results[criteria].to_numpy()
     promethee_ii = PROMETHEE_II("usual")
-    _score = promethee_ii(matrix, numpy.array(weights), numpy.array(directions))
+    _score = promethee_ii(
+        matrix, numpy.array(weights) / sum(weights), numpy.array(directions)
+    )
     score_old = (prom.minmax_normalization(_score) * 100).round(3)  # type: ignore
 
     diff = score_new - score_old

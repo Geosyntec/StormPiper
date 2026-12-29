@@ -48,7 +48,7 @@ class Settings(BaseSettings):
 
     # Database
     ADMIN_ACCOUNT_PASSWORD: str = "change me with an env variable"
-    SECRET: str = "change me with an env variable"
+    SECRET: str = "change me with an environment variable"
     DATABASE_URL_ASYNC: str = ""
     DATABASE_URL_SYNC: str = ""
     DATABASE_USERS_TABLE_NAME: str = "user"
