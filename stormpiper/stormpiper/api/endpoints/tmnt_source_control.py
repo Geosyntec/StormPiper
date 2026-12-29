@@ -60,7 +60,7 @@ async def patch_tmnt_source_control(
         attr = await crud.tmnt_source_control.update(db=db, id=id, new_obj=new_obj)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 
@@ -87,7 +87,7 @@ async def create_tmnt_source_control(
         attr = await crud.tmnt_source_control.create(db=db, new_obj=new_obj)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 
@@ -108,7 +108,7 @@ async def delete_tmnt_source_control(
         _ = await crud.tmnt_source_control.remove(db=db, id=id)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 

@@ -18,15 +18,13 @@ logger = logging.getLogger(__name__)
 
 
 def _build_credentials(**kwargs):
-    email = kwargs.pop("email", settings.EE_SERVICE_ACCOUNT)
     key_file = kwargs.pop("key_file", None)
     key_data = kwargs.pop(
         "key_data", base64.b64decode(settings.EE_JSON_BASE64.encode("ascii"))
     )
 
-    credentials = ee.ServiceAccountCredentials(
-        email=email, key_file=key_file, key_data=key_data
-    )
+    # A JSON key names its own account, so no email is needed.
+    credentials = ee.ServiceAccountCredentials(key_file=key_file, key_data=key_data)
 
     return credentials
 

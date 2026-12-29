@@ -1,9 +1,9 @@
-import json
 import logging
 from functools import lru_cache
 
 import ee
 import pandas
+from pydantic_core import from_json
 
 from stormpiper.core.config import settings
 
@@ -86,10 +86,10 @@ def zonal_stats(
     *, runoff_path: str, concentration_path: str, zones: str, join_id="id"
 ) -> pandas.DataFrame:
     """
-    zones can be a string path to eeobject or json.dumps
+    zones can be a string path to eeobject or a JSON string
     """
 
-    zones_fc = FeatureCollection(json.loads(zones))
+    zones_fc = FeatureCollection(from_json(zones))
 
     runoff = Image(runoff_path)
     ro_bands = get_runoff_bands(runoff_path)

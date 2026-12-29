@@ -1,10 +1,10 @@
-import json
 import logging
+from copy import deepcopy
 
 import geopandas
-import orjson
 import pandas
 import sqlalchemy as sa
+from pydantic_core import from_json, to_json
 
 from stormpiper.core.config import POCS, settings
 from stormpiper.core.utils import datetime_now
@@ -88,6 +88,9 @@ def maybe_include_cost_effectiveness(data: dict) -> dict:
 
 def solve_scenario_data(data: dict, force=False, engine=None) -> dict:
     """if 'force' is false, then only missing fields will be filled."""
+    # Celery makes the task's lock from the caller's data, so it must not change.
+    data = deepcopy(data)
+
     input_ = data.get("input", None) or {}
     delin_collection = input_.get("delineation_collection", {})
     recalculate_loading = delin_collection and (
@@ -105,10 +108,10 @@ def solve_scenario_data(data: dict, force=False, engine=None) -> dict:
     if recalculate_loading:
         logger.info("SCENARIO: Calling re-calculate scenario loading.")
         lgu_boundary, lgu_load = compute_scenario_loading_df(
-            orjson.dumps(delin_collection).decode()
+            to_json(delin_collection).decode()
         )
 
-        data["lgu_boundary"] = orjson.loads(
+        data["lgu_boundary"] = from_json(
             lgu_boundary.to_crs(epsg=4326).to_json()  # type: ignore
         )
         data["lgu_load"] = lgu_load.to_dict(orient="records")
@@ -122,8 +125,8 @@ def solve_scenario_data(data: dict, force=False, engine=None) -> dict:
     if recalculate_wq:
         logger.info("SCENARIO: Calling recalculate scenario wq results")
 
-        lgu_b = orjson.dumps(data["lgu_boundary"]).decode()
-        tmnt_json = orjson.dumps(tmnt_collection).decode()
+        lgu_b = to_json(data["lgu_boundary"]).decode()
+        tmnt_json = to_json(tmnt_collection).decode()
 
         edge_list = build_scenario_edge_list(lgu_boundary=lgu_b, tmnt_json=tmnt_json)
         data["graph_edge"] = edge_list.to_dict(orient="records")
@@ -134,9 +137,7 @@ def solve_scenario_data(data: dict, force=False, engine=None) -> dict:
                 met = pandas.read_sql("met", con=conn)
 
         epochs = list(met.epoch.unique())
-        zones = geopandas.read_file(orjson.dumps(data["lgu_boundary"]).decode()).to_crs(
-            epsg=settings.TACOMA_EPSG
-        )  # type: ignore
+        zones = geopandas.read_file(lgu_b).to_crs(epsg=settings.TACOMA_EPSG)  # type: ignore
         land_surface_load_nereid = pandas.DataFrame(data["lgu_load"])
 
         nereid_load_df = land_surface_load_nereid.pipe(
@@ -151,9 +152,9 @@ def solve_scenario_data(data: dict, force=False, engine=None) -> dict:
             tmnt_facilities=tmnt_facilities,
             epochs=epochs,
             embed_watershed=True,
-        ).assign(blob=lambda df: df["blob"].apply(json.loads))
+        ).assign(blob=lambda df: df["blob"].apply(from_json))
 
-        result_blob = json.loads(result.to_json(orient="records"))
+        result_blob = from_json(result.to_json(orient="records"))
 
         data["structural_tmnt_result"] = result_blob
 

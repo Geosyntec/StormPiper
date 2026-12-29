@@ -3,18 +3,18 @@ COPY ./stormpiper/redis.conf /redis.conf
 CMD ["redis-server", "/redis.conf"]
 
 
-FROM postgis/postgis:14-3.5 AS postgis
+FROM postgis/postgis:18-3.6 AS postgis
 
 
-FROM node:24.10-trixie AS build-frontend
+FROM node:26.15-trixie AS build-frontend
 WORKDIR /app
 COPY ./stormpiper/stormpiper/spa/package*.json /app/
-RUN npm install
+RUN npm ci
 COPY ./stormpiper/stormpiper/spa /app/
 RUN npm run build
 
 
-FROM python:3.11.14-slim-trixie AS core-runtime
+FROM python:3.14.11-slim-trixie AS core-runtime
 RUN apt-get update -y \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /stormpiper
@@ -30,10 +30,10 @@ COPY ./stormpiper/prestart.sh /stormpiper/prestart.sh
 COPY ./stormpiper/alembic /stormpiper/alembic
 COPY ./stormpiper/stormpiper /stormpiper/stormpiper
 COPY --from=build-frontend /app/build /stormpiper/stormpiper/spa/build
-RUN chmod +x /start.sh /start-pod.sh /start-reload.sh /start-test-container.sh
+RUN chmod +x /start-pod.sh /start-reload.sh /start-test-container.sh
 
 
-FROM python:3.11.14-trixie AS base-builder
+FROM python:3.14.11-trixie AS base-builder
 RUN apt-get update -y \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean \
@@ -46,24 +46,16 @@ RUN mkdir /core \
     && pip wheel \
     --wheel-dir=/core \
     -r /requirements.txt
-RUN mkdir /gunicorn \
-    && pip wheel \
-    --wheel-dir=/gunicorn \
-    gunicorn==23.0.0
 
 
-FROM python:3.11.14-slim-trixie AS core-env
+FROM python:3.14.11-slim-trixie AS core-env
 RUN pip install -U pip wheel setuptools
 COPY --from=builder /core /core
-COPY ./requirements/requirements.txt /requirements.txt
 RUN python -m venv /opt/venv
 # Make sure we use the virtualenv:
 ENV PATH=/opt/venv/bin:$PATH
-RUN pip install \
-    --no-index \
-    --no-cache-dir \
-    --find-links=/core \
-    -r /requirements.txt \
+# The builder stage made a wheel for every pin, so nothing is resolved or built here.
+RUN pip install --no-index --no-cache-dir --no-deps /core/*.whl \
     && rm -rf /core/*
 
 
@@ -99,20 +91,15 @@ RUN chmod gu+x /run-worker.sh /run-beat.sh /stormpiper/prestart-worker.sh
 CMD ["/run-worker.sh"]
 
 
-FROM core-env AS server-env
-COPY --from=builder /gunicorn /gunicorn
-RUN pip install \
-    --no-index \
-    --no-cache-dir \
-    --find-links=/gunicorn \
-    gunicorn==20.1.0 \
-    && rm -rf /gunicorn/*
-
-
-FROM base-app AS stormpiper
-COPY --from=server-env /opt/venv /opt/venv
-COPY ./stormpiper/gunicorn_conf.py /gunicorn_conf.py
-EXPOSE 80
+# The browser smoke test. The image holds the browsers of one Playwright version:
+# keep the tag the same as @playwright/test in the spa's package.json.
+FROM mcr.microsoft.com/playwright:v1.66.1-noble AS smoke
+WORKDIR /spa
+COPY ./stormpiper/stormpiper/spa/package*.json /spa/
+RUN npm ci --ignore-scripts
+COPY ./stormpiper/stormpiper/spa/playwright.config.js /spa/
+COPY ./stormpiper/stormpiper/spa/e2e /spa/e2e
+CMD ["npx", "playwright", "test"]
 
 
 FROM base-builder AS stormpiper-unpinned

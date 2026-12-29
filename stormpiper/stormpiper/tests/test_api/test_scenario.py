@@ -1,6 +1,10 @@
-import json
+import re
 
 import pytest
+import sqlalchemy as sa
+from pydantic_core import to_json
+
+from stormpiper.database.connection import engine
 
 from .. import utils as test_utils
 
@@ -197,6 +201,80 @@ def test_scenario_details(client, id_, field, rsp_status, rsp_data):
         assert response.json() == rsp_data, response.content
 
 
+DELIN_ONLY_ID = "00000000-0000-4000-8000-000000000001"
+DELIN_ONLY = next(s for s in test_utils.tacoma_scenarios() if s["name"] == "delin only")
+
+
+@pytest.mark.parametrize(
+    "field, exp",
+    [
+        ("id", DELIN_ONLY_ID),  # a UUID comes back as text
+        ("info", None),  # an empty field comes back as null
+        ("name", "delin only"),
+    ],
+)
+def test_scenario_details_json(client, field, exp):
+    response = client.get(f"/api/rest/scenario/{DELIN_ONLY_ID}/{field}")
+
+    assert response.status_code == 200, response.content
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == exp, response.content
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "input",  # a JSON object
+        "lgu_load",  # a JSON list
+    ],
+)
+def test_scenario_details_json_numbers_unchanged(client, field):
+    # The seed file is not the reference: the tests that solve the seeded
+    # scenarios store new results in them.
+    with engine.begin() as conn:
+        query = sa.text(f'select "{field}" from scenario where id = :id')
+        stored = conn.execute(query, {"id": DELIN_ONLY_ID}).scalar_one()
+    assert stored, "the seeded scenario must have this field"
+
+    response = client.get(f"/api/rest/scenario/{DELIN_ONLY_ID}/{field}")
+
+    assert response.status_code == 200, response.content
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == stored, response.content
+
+
+@pytest.mark.parametrize("field", ["time_created", "result_time_updated"])
+def test_scenario_details_datetime(client, field):
+    response = client.get(f"/api/rest/scenario/{DELIN_ONLY_ID}/{field}")
+
+    assert response.status_code == 200, response.content
+    # The front end parses this text, e.g. "2026-12-18T05:54:44.138290+00:00".
+    iso_utc = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?\+00:00"
+    assert re.fullmatch(iso_utc, response.json()), response.content
+
+
+def test_scenario_saved_again_unchanged_keeps_hashes(client):
+    route = "/api/rest/scenario"
+    blob = {"name": "saved again", "input": DELIN_ONLY["input"]}
+    route_id = f"{route}/{client.post(route, json=blob).json()['id']}"
+
+    def save_again():
+        stored = client.get(route_id).json()["input"]
+        response = client.patch(route_id, json={"input": stored})
+        assert response.status_code == 200, response.content
+        return response.json()
+
+    before = save_again()  # the first save rewrites the delineations
+    after = save_again()
+
+    ## cleanup
+    client.delete(route_id)
+
+    # A changed hash clears the scenario's results, so they must be solved again.
+    for k in ["input_hash", "loading_hash", "input_time_updated"]:
+        assert after[k] == before[k], k
+
+
 @pytest.mark.parametrize(
     "blob, exp_pv",
     [
@@ -285,40 +363,34 @@ def test_tmnt_only_scenario(client, blob, exp_pv):
         assert pv is None, tmnt_table
 
 
-@pytest.mark.parametrize(
-    "blob",
-    [
-        (
-            {
-                "name": "tmnt scenario with costs",
-                "input": {
-                    "delineation_collection": {
-                        "type": "FeatureCollection",
-                        "features": [
-                            {
-                                "type": "Feature",
-                                "properties": {"name": "delin-01"},
-                                "geometry": {
-                                    "type": "Polygon",
-                                    "coordinates": [
-                                        [
-                                            [-122.473, 47.250],
-                                            [-122.466, 47.250],
-                                            [-122.466, 47.255],
-                                            [-122.473, 47.255],
-                                            [-122.473, 47.250],
-                                        ]
-                                    ],
-                                },
-                            }
-                        ],
+@pytest.mark.parametrize("name", ["delin-01", None])
+def test_delin_only_scenario(client, name):
+    blob = {
+        "name": "delin only scenario",
+        "input": {
+            "delineation_collection": {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"name": name},
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [
+                                [
+                                    [-122.473, 47.250],
+                                    [-122.466, 47.250],
+                                    [-122.466, 47.255],
+                                    [-122.473, 47.255],
+                                    [-122.473, 47.250],
+                                ]
+                            ],
+                        },
                     }
-                },
+                ],
             }
-        )
-    ],
-)
-def test_delin_only_scenario(client, blob):
+        },
+    }
     route = "/api/rest/scenario"
     cresponse = client.post(route, json=blob)
 
@@ -335,7 +407,7 @@ def test_delin_only_scenario(client, blob):
     delineation_collection = scenario_data.get("input", {}).get(
         "delineation_collection", None
     )
-    scenario_data_dump = json.dumps(scenario_data, indent=2)
+    scenario_data_dump = to_json(scenario_data, indent=2).decode()
     assert delineation_collection is not None, scenario_data_dump
 
     features = delineation_collection.get("features", [])

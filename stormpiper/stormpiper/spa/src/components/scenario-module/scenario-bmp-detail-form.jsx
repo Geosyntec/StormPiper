@@ -13,7 +13,6 @@ import {
   DialogActions,
   Typography,
   Button,
-  List,
 } from "@mui/material";
 import { AlertModal } from "../base/alert-modal";
 
@@ -38,8 +37,6 @@ export const ScenarioBMPForm = forwardRef(function ScenarioBMPForm(
   });
   const [loadingState, setLoadingState] = useState(true);
   const [resultSuccess, setResultSuccess] = useState(false);
-  const [resultError, setResultError] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("error!");
   const childRef = useRef(null);
   const [modalState, setModalState] = useState({ open: false });
   const handleModalClose = () => setModalState({ open: false });
@@ -131,36 +128,6 @@ export const ScenarioBMPForm = forwardRef(function ScenarioBMPForm(
       });
   }
 
-  function _renderErrorHeader(msg) {
-    let beginningText = /[0-9]*\svalidation (error[s]*)/g;
-    let header = msg.match(beginningText);
-    if (header) {
-      return header[0];
-    } else {
-      return msg;
-    }
-  }
-
-  function _getErrorList(msg) {
-    let errorList = [];
-
-    //Find the number of errors so that we know
-    let errorNum = 0;
-    let nums = msg.match(/[0-9]*/g);
-    if (nums) {
-      errorNum = parseInt(nums[0]);
-    }
-
-    //Isolate just the list of errors
-    let beginningText = /[0-9]*\svalidation (error[s]*\sfor\s\w*\s)/g;
-    msg = msg.replaceAll(beginningText, "");
-    msg = msg.match(/^(.+?)(?=\[)/g);
-    if (msg) {
-      errorList = [msg.pop()];
-    }
-    return errorList;
-  }
-
   function formOnChangeHandler(data) {
     _handleSubmit(data, facility);
   }
@@ -231,25 +198,6 @@ export const ScenarioBMPForm = forwardRef(function ScenarioBMPForm(
               </Button>
               <Button onClick={() => setResultSuccess(false)}>Continue</Button>
             </DialogActions>
-          </Dialog>
-          <Dialog open={resultError} onClose={() => setResultError(false)}>
-            <Box sx={{ p: 2 }}>
-              <Typography>
-                <strong>Error Saving Scenario</strong>
-              </Typography>
-            </Box>
-            <Typography variant="caption" sx={{ py: 0, px: 2 }}>
-              {errorMsg && _renderErrorHeader(errorMsg)}
-            </Typography>
-            <List sx={{ mt: 0, pr: 1 }}>
-              {_getErrorList(errorMsg).map((msg, i) => {
-                return (
-                  <ListItem key={i}>
-                    <Typography variant="caption">{msg}</Typography>
-                  </ListItem>
-                );
-              })}
-            </List>
           </Dialog>
         </Box>
       );

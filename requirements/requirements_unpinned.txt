@@ -15,6 +15,7 @@ earthengine-api
 
 fastapi-users
 fastapi-users-db-sqlalchemy
+PyJWT
 
 # fiona
 GeoAlchemy2
@@ -24,39 +25,30 @@ geojson-pydantic
 pyproj
 rtree
 
-# pydot
-# graphviz
 networkx
 
 scipy
 numpy
 pandas
-# matplotlib
 
 pwdlib
-# passlib[bcrypt]
 psycopg2-binary
 SQLAlchemy
 alembic
 
 celery[redis]
 
-fastapi #<0.99.0
+fastapi
 starlette
 pydantic
+pydantic-settings
 httpx
-orjson
 uvicorn
 Jinja2
 email-validator
 watchfiles
-# asgi-ratelimit
 
 pint
-nereid-engine @ https://github.com/Geosyntec/nereid/archive/v0.11.0.zip
-setuptools
-wheel
-
-# pymcdm>=1.1.0
+nereid-engine @ https://github.com/Geosyntec/nereid/archive/964cbec8b8a69e6c23f921f639350be9c4fde3e3.zip
 
 altair>=5.0.0

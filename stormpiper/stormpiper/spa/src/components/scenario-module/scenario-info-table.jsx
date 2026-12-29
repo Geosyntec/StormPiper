@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Tooltip, Typography, Link as ATag } from "@mui/material";
 import { api_fetch } from "../../utils/utils";
 import { ConfirmDeleteModal } from "../base/confirm-delete-modal";
+import { SaveErrorDialog } from "../base/save-error-dialog";
 
 // https://mui.com/x/react-data-grid/row-height/#dynamic-row-height
 // https://mui.com/x/react-data-grid/row-height/#ExpandableCells.js
@@ -64,6 +65,7 @@ export function ScenarioInfoTable({
   const [selectedRow, setSelectedRow] = useState([]);
   const [currentScenarioId, setCurrentScenarioId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [copyError, setCopyError] = useState("");
 
   useEffect(() => {
     setRows(data);
@@ -317,6 +319,7 @@ export function ScenarioInfoTable({
           console.log("submission succeeded");
         } else {
           console.warn("submission failure", resp);
+          setCopyError(resp.detail);
         }
       });
 
@@ -406,6 +409,12 @@ export function ScenarioInfoTable({
         handleConfirmDelete={handleConfirmDelete}
         confirmationMessage={"Are you sure you want to delete this scenario?"}
         dataIdentifier={`${getRowData(currentScenarioId)?.name || ""}`}
+      />
+      <SaveErrorDialog
+        open={Boolean(copyError)}
+        onClose={() => setCopyError("")}
+        title="Error Copying Scenario"
+        message={copyError}
       />
     </Box>
   );

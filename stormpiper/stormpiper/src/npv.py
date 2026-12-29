@@ -1,10 +1,10 @@
-import json
 from typing import Any
 
 import numpy
 import pandas
 from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
+from pydantic_core import from_json
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from stormpiper.core.config import default_global_cost_settings
@@ -125,15 +125,15 @@ def compute_bmp_om_pv(
         )
         .assign(
             in_planning_horizon=lambda df: (
-                df["year"] + planning_horizon_yrs + 1
-            ).astype(int)
-            >= end_analysis_year
+                (df["year"] + planning_horizon_yrs + 1).astype(int) >= end_analysis_year
+            )
         )
         .assign(om_cost_period=lambda df: (df["year"] - om_cost_basis_year).astype(int))
         .assign(cost_basis_period=lambda df: (df["year"] - cost_basis_year).astype(int))
         .assign(
-            discount_factor=lambda df: 1
-            / ((1 + discount_rate) ** df["cost_basis_period"])
+            discount_factor=lambda df: (
+                1 / ((1 + discount_rate) ** df["cost_basis_period"])
+            )
         )
         .assign(
             om_cost_escalation_factor=lambda df: (
@@ -278,8 +278,8 @@ def compute_bmp_pv(
         "present_value_total_cost": present_value_total_cost,
         "present_value_capital_cost": present_value_capital_cost,
         "present_value_om_cost": present_value_om_cost,
-        "present_value_cost_table": json.loads(pv_cost_table.to_json(orient="records")),
-        "present_value_chart_table": json.loads(
+        "present_value_cost_table": from_json(pv_cost_table.to_json(orient="records")),
+        "present_value_chart_table": from_json(
             pv_chart_table.to_json(orient="records")
         ),
     }

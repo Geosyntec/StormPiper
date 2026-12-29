@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
@@ -15,7 +17,7 @@ rpc_router = APIRouter(dependencies=[Depends(user_role_ge_editor)])
 
 
 @rpc_router.post("/calculate_present_cost", tags=["rpc"])
-async def calculate_npv(pv: PVRequest):
+async def calculate_npv(pv: PVRequest) -> dict[str, Any]:
     cost_results = await run_in_threadpool(compute_bmp_pv, **pv.model_dump())
     return cost_results
 
@@ -47,7 +49,7 @@ async def calculate_pv_for_existing_tmnt(
 
 
 @rpc_router.post("/refresh_pv_for_all_existing_tmnt", tags=["rpc"])
-async def refresh_pv_for_all_existing_tmnt(db: AsyncSessionDB):
+async def refresh_pv_for_all_existing_tmnt(db: AsyncSessionDB) -> dict[str, str]:
     """Calculates the net present value of an existing structural bmp facility"""
 
     attrs = await crud.tmnt_cost.get_all(db=db)

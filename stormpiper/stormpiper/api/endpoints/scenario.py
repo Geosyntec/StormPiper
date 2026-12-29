@@ -3,7 +3,6 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 
@@ -61,7 +60,7 @@ async def validate_scenario(
 
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 
@@ -86,7 +85,6 @@ async def get_scenario(
 
 @router.get(
     "/{id}/{field}",
-    response_class=ORJSONResponse,
     name="scenario:get_scenario_details",
 )
 async def get_scenario_details(*, id: str, field: str, db: AsyncSessionDB):
@@ -111,7 +109,7 @@ async def delete_scenario(id: str, db: AsyncSessionDB):
         _ = await crud.scenario.remove(db=db, id=id)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 
@@ -164,7 +162,7 @@ async def update_scenario(
         await db.rollback()
         # raise
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
     logger.info(f"SCENARIO: Updated scenario with id: {attr.id}")
@@ -202,7 +200,7 @@ async def create_scenario(
         attr = await crud.scenario.create(db=db, new_obj=scenario)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 

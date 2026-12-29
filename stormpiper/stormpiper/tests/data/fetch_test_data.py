@@ -1,6 +1,7 @@
-import json
+from pydantic_core import to_json
 
 from stormpiper.connections import arcgis
+from stormpiper.core.utils import sort_keys
 from stormpiper.models.scenario import SCENARIO_EXAMPLES
 from stormpiper.models.scenario_validator import scenario_validator
 from stormpiper.src import loading, scenario
@@ -69,8 +70,9 @@ def fetch_scenario_results():
         data = scenario.solve_scenario_data(data=d, force=True)
         scenarios.append(data)
 
-    with open(datadir / "scenario.json", "w") as fp:
-        json.dump(scenarios, fp, indent=2, sort_keys=True, default=str)
+    (datadir / "scenario.json").write_bytes(
+        to_json(sort_keys(scenarios), indent=2, fallback=str)
+    )
 
 
 def main():  # pragma: no cover

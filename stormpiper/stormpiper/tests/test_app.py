@@ -1,6 +1,11 @@
+import re
+from uuid import uuid4
+
 import pytest
+from fastapi.routing import APIRoute, iter_route_contexts
 
 import stormpiper.bg_worker as bg
+from stormpiper.factory import create_app
 
 
 @pytest.mark.parametrize(
@@ -44,6 +49,43 @@ def test_ping_checks_the_worker_when_asked(client, monkeypatch, replies, status_
     # The uptime check calls /ping?worker=true.
     monkeypatch.setattr(bg.celery_app.control, "ping", lambda **kwargs: replies)
     assert client.get("/ping?worker=true").status_code == status_code
+
+
+# Anyone can register, and a new user has the public role. So every /api route
+# must refuse a public user, except these.
+PUBLIC_USER_ROUTES = [
+    ("GET", "/api/rest/users/me"),  # their own account
+    ("PATCH", "/api/rest/users/me"),
+]
+API_ROUTES = [
+    (method, route.path)
+    for route in iter_route_contexts(create_app().routes)
+    if isinstance(route.original_route, APIRoute) and route.path.startswith("/api")
+    for method in sorted(route.methods)
+    if (method, route.path) not in PUBLIC_USER_ROUTES
+]
+
+
+# If API_ROUTES misses the routes of the included routers, the test after this
+# one still passes, and checks almost nothing.
+@pytest.mark.parametrize(
+    "method, route",
+    [
+        ("GET", "/api/rest/tmnt_facility/"),
+        ("GET", "/api/rest/users/{id}"),  # its router is included in a router
+        ("GET", "/api/rpc/ping_background"),
+    ],
+)
+def test_api_routes_has_included_routes(method, route):
+    assert (method, route) in API_ROUTES
+
+
+@pytest.mark.parametrize("method, route", API_ROUTES)
+def test_api_route_refuses_public_users(reg_public_client, method, route):
+    path = re.sub(r"{[^}]+}", str(uuid4()), route)
+    response = reg_public_client.request(method, path)
+
+    assert response.status_code in (401, 403), response.content
 
 
 def test_docs_token_url_is_a_route(client):

@@ -19,6 +19,16 @@ services:
       STP_EMAIL_API_SECRET: ${STP_EMAIL_API_SECRET:-}
       STP_EMAIL_SEND_URL: ${STP_EMAIL_SEND_URL:-}
       STP_MAINTAINER_EMAIL_LIST: ${STP_MAINTAINER_EMAIL_LIST:-}
+  # The browser of `make smoke`. It shares the test container's network, so the app
+  # that `make smoke` starts there is at http://localhost. The login cookie is
+  # `Secure`, and a browser accepts such a cookie without https only from localhost.
+  smoke:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: smoke
+    network_mode: "service:stormpiper-test"
+    ipc: host
   postgis:
     build:
       context: .
@@ -36,6 +46,8 @@ services:
     ports:
       - "5454:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # Postgres 18 keeps its data in /var/lib/postgresql/18/docker. It cannot open a
+      # volume that Postgres 14 wrote, so this one has a new name.
+      - postgres18-data:/var/lib/postgresql
 volumes:
-  postgres-data:
+  postgres18-data:

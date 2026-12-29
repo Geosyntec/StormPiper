@@ -18,8 +18,10 @@ async def _login_ee():
     "/ee/elevation", name="spatial.elevation", dependencies=[Depends(_login_ee)]
 )
 async def get_elevation(
-    long: float = Query(..., example=-121.756163642),
-    lat: float = Query(..., example=46.85166326),
+    long: float = Query(
+        ..., openapi_examples={"mt_rainier": {"value": -121.756163642}}
+    ),
+    lat: float = Query(..., openapi_examples={"mt_rainier": {"value": 46.85166326}}),
 ) -> dict:
     """mt_rainer = [-121.756163642, 46.85166326]"""
 

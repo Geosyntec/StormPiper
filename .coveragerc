@@ -7,6 +7,11 @@ concurrency =
     greenlet
 
 [report]
+# `coverage report` fails when the total is below this. It is a loose guard against
+# losing tests, not a number to match: the total moves a little with the Python version
+# (93.57 on 3.11 and 93.48 on 3.14 for the same tests).
+fail_under = 93
+precision = 2
 ignore_errors = True
 skip_empty = True
 omit =

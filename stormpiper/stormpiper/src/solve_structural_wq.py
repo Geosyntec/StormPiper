@@ -1,4 +1,3 @@
-import json
 import logging
 from typing import Any, Hashable
 
@@ -7,9 +6,11 @@ import pandas
 from nereid.src.network.utils import nxGraph_to_dict
 from nereid.src.network.validate import is_valid, validate_network
 from nereid.src.tasks import solve_watershed
+from pydantic_core import from_json, to_json
 
 from stormpiper.core.config import settings
 from stormpiper.core.context import get_context
+from stormpiper.core.utils import sort_keys
 from stormpiper.database.connection import engine
 from stormpiper.database.schemas.results import COLS
 
@@ -124,14 +125,14 @@ def solve_wq(
         .replace({pandas.NA: None})
     )
 
-    result = json.loads(_r_df.to_json(orient="records"))
+    result = from_json(_r_df.to_json(orient="records"))
     ws = {"_watershed": watershed} if embed_watershed else {}
 
     res_df = pandas.DataFrame(
         [
             {
                 "node_id": n.get("node_id"),
-                "blob": json.dumps({**n, **ws}, sort_keys=True, default=str),
+                "blob": to_json(sort_keys({**n, **ws}), fallback=str).decode(),
                 **{c: n.get(c, None) for c in COLS},
             }
             for n in result
@@ -218,7 +219,7 @@ def solve_wq_epochs_from_db(engine=engine):
         result = res.get('results', []) + res.get('leaf_results', [])
 
         res_df = pandas.DataFrame(
-            [{'node_id':n.get('node_id'), {'epoch': epoch}, 'blob':json.dumps(n, sort_keys=True)} for n in result]
+            [{'node_id':n.get('node_id'), {'epoch': epoch}, 'blob':to_json(sort_keys(n)).decode()} for n in result]
         )
 
         append(res_df)

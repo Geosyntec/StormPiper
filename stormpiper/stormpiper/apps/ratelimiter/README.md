@@ -19,6 +19,8 @@ files were changed here. Each changed file has a notice at the top.
   auth route rate limits".
 - `auths/jwt.py` and `auths/session.py`: one `assert` in each is reformatted by
   the project's code formatter. The behaviour is the same.
+- `backends/redis.py` and `backends/slidingredis.py`: `pydantic_core` reads and
+  writes the JSON where upstream uses `json`. The behaviour is the same.
 
 To find the changes again, compare this folder with `ratelimit/` at upstream
 SHA `11b00dc`. When you update from upstream, apply these changes again and
@@ -135,37 +137,37 @@ It is possible to mix the rules to obtain higher level of control.
 The below example will allow up to 10 requests per second and no more than 200 requests per minute, for everyone, for the same API endpoint.
 
 ```python
-    ...
-    config={
-        r"^/towns": [Rule(minute=200, second=10)],
-    }
-    ...
+...
+config = {
+    r"^/towns": [Rule(minute=200, second=10)],
+}
+...
 ```
 
 Example for a "admin" group with higher limits.
 
 ```python
-    ...
-    config={
-        r"^/towns": [
-            Rule(day=400, minute=200, second=10),
-            Rule(minute=500, second=25, group="admin"),
-        ],
-    }
-    ...
+...
+config = {
+    r"^/towns": [
+        Rule(day=400, minute=200, second=10),
+        Rule(minute=500, second=25, group="admin"),
+    ],
+}
+...
 ```
 
 Sometimes you may want to specify that some APIs share the same flow control pool. In other words, flow control is performed on the entire set of APIs instead of a single specific API. Only the `zone` parameter needs to be used. **Note**: You can give different rules the same `zone` value, and all rules with the same `zone` value share the same flow control pool.
 
 ```python
-    ...
-    config={
-        r"/user/\d+": [
-            Rule(minute=200, zone="user-api"),
-            Rule(second=100, zone="user-api", group="admin"),
-        ],
-    }
-    ...
+...
+config = {
+    r"/user/\d+": [
+        Rule(minute=200, zone="user-api"),
+        Rule(second=100, zone="user-api", group="admin"),
+    ],
+}
+...
 ```
 
 ### Block time
@@ -202,6 +204,7 @@ def yourself_429(retry_after: int):
         )
 
     return inside_yourself_429
+
 
 RateLimitMiddleware(..., on_blocked=yourself_429)
 ```
@@ -246,8 +249,10 @@ Normally exceptions raised in the authentication function result in an Internal 
 from fastapi.responses import JSONResponse
 from ratelimit.types import ASGIApp
 
+
 async def handle_auth_error(exc: Exception) -> ASGIApp:
     return JSONResponse({"message": "Unauthorized access."}, status_code=401)
+
 
 RateLimitMiddleware(..., on_auth_error=handle_auth_error)
 ```

@@ -1,9 +1,9 @@
-import json
 import secrets
 from pathlib import Path
 from typing import Literal
 
 from pydantic import AnyHttpUrl, field_validator
+from pydantic_core import from_json
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from stormpiper import __version__  # type: ignore
@@ -24,7 +24,6 @@ class Settings(BaseSettings):
     # "http://localhost:8080", "http://local.dockertoolbox.tiangolo.com"]'
     ALLOW_CORS_ORIGINS: list[AnyHttpUrl | Literal["*"]] = []
     ALLOW_CORS_ORIGIN_REGEX: str | None = None
-    TRUSTED_HOSTS: list[str] | str = "127.0.0.1"
 
     @field_validator("ALLOW_CORS_ORIGINS", mode="before")  # pragma: no cover
     def assemble_cors_origins(cls, v: str | list[str]) -> str | list[str]:
@@ -36,7 +35,6 @@ class Settings(BaseSettings):
 
     # EE
     EE_LOGIN_ON_STARTUP: bool = True
-    EE_SERVICE_ACCOUNT: str = ""
     EE_PROJECT_DIRECTORY: str = ""
     EE_JSON_BASE64: str = ""
     EE_LOGIN_INTERVAL_SECONDS: int = 3600 * 4  # every four hours
@@ -50,7 +48,7 @@ class Settings(BaseSettings):
 
     # Database
     ADMIN_ACCOUNT_PASSWORD: str = "change me with an env variable"
-    SECRET: str = "change me with an env variable"
+    SECRET: str = "change me with an environment variable"
     DATABASE_URL_ASYNC: str = ""
     DATABASE_URL_SYNC: str = ""
     DATABASE_USERS_TABLE_NAME: str = "user"
@@ -114,8 +112,8 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-external_resources: dict[str, dict] = json.loads(
-    (Path(__file__).parent / "external_resources.json").read_text()
+external_resources: dict[str, dict] = from_json(
+    (Path(__file__).parent / "external_resources.json").read_bytes()
 )
 
 

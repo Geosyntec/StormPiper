@@ -1,0 +1,26 @@
+{
+  "api_recognize": {
+    "treatment_facility": {
+      "facility_type": {
+        "no_treatment": {
+          "label": "No Treatment",
+          "tmnt_performance_facility_type": "¯\\_(ツ)_/¯",
+          "validation_fallback": "NTFacility",
+          "validator": "NTFacility"
+        },
+        "bioretention_with_no_infiltration": {
+          "label": "Bioretention with No Infiltration",
+          "tmnt_performance_facility_type": "BR",
+          "validation_fallback": "NTFacility",
+          "validator": "TmntFacility"
+        },
+        "bioretention_with_no_infiltration_simple": {
+          "label": "Bioretention with No Infiltration (simple)",
+          "tmnt_performance_facility_type": "BR",
+          "validation_fallback": "NTFacility",
+          "validator": "SimpleTmntFacility"
+        }
+      }
+    }
+  }
+}

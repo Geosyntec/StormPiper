@@ -1,5 +1,5 @@
 MAKEFLAGS += --silent
-.PHONY: clean clean-test clean-pyc clean-build restart test develop up down dev-server help build release
+.PHONY: clean clean-test clean-pyc clean-build restart test test-all develop up down dev-server help build
 .DEFAULT_GOAL := help
 define BROWSER_PYSCRIPT
 import os, webbrowser, sys
@@ -84,8 +84,19 @@ build: ## build the docker-stack.yml file
 restart: ## restart the redis server and the background workers
 	docker compose restart redis bg_worker beat_worker
 
-test: stack-test ## run tests quickly with the default Python
+test: stack-test ## run the tests that call no outside service
+	bash scripts/test.sh -m "not integration"
+
+test-all: stack-test ## run every test, including those that call Earth Engine, ArcGIS and the email service
 	bash scripts/test.sh
+
+# The app runs in the test container and reloads on a code change, so a run can
+# use the one that an earlier run started.
+smoke: stack-test init-test ## run the browser smoke test of the front end; it seeds the test database
+	docker compose exec stormpiper-test python -c "from stormpiper.database.connection import engine; from stormpiper.tests.utils import seed_db; seed_db(engine)"
+	docker compose exec -d -e PRE_START_PATH=/stormpiper/prestart-tests.sh stormpiper-test bash /start-reload.sh
+	docker compose build smoke
+	docker compose run --rm smoke
 
 lint: clean
 	bash scripts/lint.sh
@@ -138,9 +149,6 @@ down-v: ## bring down the containers and detach volumes
 
 dev-server: stack ## start a development server
 	docker compose up stormpiper-pod
-
-release: ## push production images to registry
-	bash scripts/push_release.sh
 
 cluster: ## bring up local kubenertes cluster
 	bash scripts/local_cluster.sh

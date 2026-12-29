@@ -1,16 +1,10 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-  Box,
-  Dialog,
-  Typography,
-  List,
-  ListItem,
-  Snackbar,
-} from "@mui/material";
+import { Box, Snackbar } from "@mui/material";
 
 import { api_fetch } from "../../utils/utils";
 import { AlertModal } from "../base/alert-modal";
+import { SaveErrorDialog } from "../base/save-error-dialog";
 import { BMPForm } from "../bmpForm";
 
 export function BMPDetailForm() {
@@ -146,36 +140,6 @@ export function BMPDetailForm() {
     return response;
   }
 
-  function _renderErrorHeader(msg) {
-    let beginningText = /[0-9]*\svalidation (error[s]*)/g;
-    let header = msg.match(beginningText);
-    if (header) {
-      return header[0];
-    } else {
-      return msg;
-    }
-  }
-
-  function _getErrorList(msg) {
-    let errorList = [];
-
-    //Find the number of errors so that we know
-    let errorNum = 0;
-    let nums = msg.match(/[0-9]*/g);
-    if (nums) {
-      errorNum = parseInt(nums[0]);
-    }
-
-    //Isolate just the list of errors
-    let beginningText = /[0-9]*\svalidation (error[s]*\sfor\s\w*\s)/g;
-    msg = msg.replaceAll(beginningText, "");
-    msg = msg.match(/^(.+?)(?=\[)/g);
-    if (msg) {
-      errorList = [msg.pop()];
-    }
-    return errorList;
-  }
-
   function facilityChangeHandler(newFacilityType) {
     setFacilityType(newFacilityType);
   }
@@ -225,25 +189,12 @@ export function BMPDetailForm() {
             handleFormSubmit={_handleSubmit}
             handleEditReset={removeEdits}
           ></BMPForm>
-          <Dialog open={resultError} onClose={() => setResultError(false)}>
-            <Box sx={{ p: 2 }}>
-              <Typography>
-                <strong>Error Saving BMP</strong>
-              </Typography>
-            </Box>
-            <Typography variant="caption" sx={{ py: 0, px: 2 }}>
-              {errorMsg && _renderErrorHeader(errorMsg)}
-            </Typography>
-            <List sx={{ mt: 0, pr: 1 }}>
-              {_getErrorList(errorMsg).map((msg, i) => {
-                return (
-                  <ListItem key={i}>
-                    <Typography variant="caption">{msg}</Typography>
-                  </ListItem>
-                );
-              })}
-            </List>
-          </Dialog>
+          <SaveErrorDialog
+            open={resultError}
+            onClose={() => setResultError(false)}
+            title="Error Saving BMP"
+            message={errorMsg}
+          />
         </>
       );
     }

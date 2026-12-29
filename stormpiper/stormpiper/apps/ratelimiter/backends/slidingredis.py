@@ -1,6 +1,9 @@
-import json
+# Changed from upstream asgi-ratelimit (11b00dc): see "Local changes" in
+# ../README.md.
+
 import time
 
+from pydantic_core import from_json, to_json
 from redis.asyncio import StrictRedis
 
 from ..rule import Rule
@@ -48,9 +51,9 @@ class SlidingRedisBackend(BaseBackend):
         epoch = time.time()
         ruleset = rule.ruleset(path, user)
         r = await self.sliding_function(
-            keys=list(ruleset.keys()), args=[epoch, json.dumps(ruleset)]
+            keys=list(ruleset.keys()), args=[epoch, to_json(ruleset)]
         )
-        mr = json.loads(r.decode())
+        mr = from_json(r)
         # we need that in case redis returns no values for a given key, "scores" or "expire_in"
         # if that is the case the corresponding value will be {} and we transform it to []
         mr = {k: (v if v != {} else []) for k, v in mr.items()}

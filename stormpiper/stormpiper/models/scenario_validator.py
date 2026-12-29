@@ -1,9 +1,9 @@
-import json
 from copy import deepcopy
 from hashlib import sha256
 from typing import Any
 
 import geopandas
+from pydantic_core import from_json, to_json
 from shapely import wkt
 
 from stormpiper.core.config import settings
@@ -34,7 +34,9 @@ def validate_delineation_collection(delineation_collection_geojson: str) -> str:
                 axis=1,
             )
         )
-        .assign(node_id=lambda df: "ls_" + df["name"].astype(str) + "_" + df["altid"])
+        .assign(
+            node_id=lambda df: "ls_" + df["name"].fillna("None") + "_" + df["altid"]
+        )
         .assign(area_acres=lambda df: df.geometry.area / 43_560)
         .to_crs(epsg=4326)
     )
@@ -56,10 +58,10 @@ def scenario_validator(
         delineation_collection = input_.get("delineation_collection", None)
         if delineation_collection is not None:
             delin_col_valid = validate_delineation_collection(
-                json.dumps(delineation_collection)
+                to_json(delineation_collection).decode()
             )
 
-            delineation_collection = json.loads(delin_col_valid)
+            delineation_collection = from_json(delin_col_valid)
             scenario["loading_hash"] = get_data_hash(delineation_collection)
             scenario["input"]["delineation_collection"] = delineation_collection
 

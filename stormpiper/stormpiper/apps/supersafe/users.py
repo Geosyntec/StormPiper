@@ -4,7 +4,6 @@ import urllib.parse
 import uuid
 from typing import Annotated, Any
 
-import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi_users import (
     BaseUserManager,
@@ -18,7 +17,6 @@ from fastapi_users.authentication import (
     CookieTransport,
     JWTStrategy,
 )
-from fastapi_users.jwt import decode_jwt
 from sqlalchemy import select
 
 from stormpiper.core import utils
@@ -65,16 +63,9 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
         client = request.state.sessions["user_email_session"]
 
         expires_at = (
-            max(
-                datetime.datetime.utcnow(),
-                datetime.datetime.utcnow()
-                + datetime.timedelta(
-                    seconds=self.reset_password_token_lifetime_seconds
-                ),
-            )
-            .replace(tzinfo=datetime.timezone.utc)
-            .isoformat()
-        )
+            datetime.datetime.now(datetime.UTC)
+            + datetime.timedelta(seconds=self.reset_password_token_lifetime_seconds)
+        ).isoformat()
 
         query = urllib.parse.urlencode({"token": token, "expires_at": expires_at})
         reset_url = str(request.url_for("home")) + f"/reset?{query}"
@@ -101,14 +92,9 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
         )
 
         expires_at = (
-            max(
-                datetime.datetime.utcnow(),
-                datetime.datetime.utcnow()
-                + datetime.timedelta(seconds=self.verification_token_lifetime_seconds),
-            )
-            .replace(tzinfo=datetime.timezone.utc)
-            .isoformat()
-        )
+            datetime.datetime.now(datetime.UTC)
+            + datetime.timedelta(seconds=self.verification_token_lifetime_seconds)
+        ).isoformat()
 
         query = urllib.parse.urlencode({"token": token, "expires_at": expires_at})
         verify_url = str(request.url_for("home")) + f"/verify?{query}"
@@ -280,48 +266,6 @@ def check_protected_user_patch(field: str, min_role: Role = Role.admin):
 check_protect_role_field = check_protected_user_patch(
     field="role", min_role=Role.user_admin
 )
-
-
-def get_token_from_backend(request: Request) -> str | None:
-    for be in fastapi_users.authenticator.backends:
-        token = be.transport.get_token(request)  # type: ignore
-        if token:  # pragma: no branch
-            return token
-
-    return None  # pragma: no cover
-
-
-def check_token(token: str):
-    strat = get_jwt_strategy()
-
-    try:
-        data = decode_jwt(
-            token,
-            secret=strat.secret,
-            audience=strat.token_audience,
-            algorithms=[strat.algorithm],
-        )
-
-        return data
-
-    except jwt.PyJWTError as e:  # pragma: no cover
-        logger.exception(e)
-        return None
-
-
-def is_valid_token(request: Request) -> bool:
-    token = get_token_from_backend(request)
-    if token is None:  # pragma: no cover
-        return False
-    data = check_token(token)
-    return bool(data)
-
-
-async def check_is_valid_token(request: Request):
-    isvalid = is_valid_token(request)
-
-    if not isvalid:  # pragma: no cover
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
 
 def validate_uuid4(token: str):

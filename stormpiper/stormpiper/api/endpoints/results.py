@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy import select
 
@@ -46,8 +48,12 @@ async def get_all_results(
     return scalars
 
 
-@router.get("/is_dirty", name="results:get_result_is_dirty")
-async def get_result_is_dirty(db: AsyncSessionDB):
+@router.get(
+    "/is_dirty",
+    name="results:get_result_is_dirty",
+    dependencies=[Depends(user_role_ge_reader)],
+)
+async def get_result_is_dirty(db: AsyncSessionDB) -> dict[str, Any]:
     response = {"is_dirty": True, "last_updated": "0"}
 
     is_dirty, last_updated = await async_is_dirty(tablename="subbasin_result", db=db)

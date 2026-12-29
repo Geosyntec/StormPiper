@@ -1,7 +1,6 @@
-import json
 import time
 import uuid
-from functools import wraps
+from functools import cache, wraps
 from typing import Annotated
 
 import geopandas
@@ -9,12 +8,14 @@ import pandas
 import sqlalchemy as sa
 from fastapi import Depends
 from fastapi_users.password import PasswordHelper
+from pydantic_core import from_json
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import NullPool
 
 from stormpiper.core.config import settings
 from stormpiper.database import utils
-from stormpiper.database.connection import engine_params, get_session
+from stormpiper.database.connection import get_session
 from stormpiper.database.schemas.base import Base, User
 from stormpiper.database.schemas.globals import GlobalSetting
 from stormpiper.database.schemas.scenario import Scenario
@@ -27,14 +28,20 @@ from stormpiper.tests.data import _base
 hasher = PasswordHelper().hash
 
 
-def with_ee_login(func):
+@cache
+def ee_login():
     try:
         base_login()
     except Exception as _:  # pragma: no cover
         print("Not logged in to EE!")
 
+
+def with_ee_login(func):
+    """Logs in to Earth Engine when the first test that needs it runs, not at import."""
+
     @wraps(func)
     def wrapper(*args, **kwargs):
+        ee_login()
         return func(*args, **kwargs)
 
     return wrapper
@@ -219,9 +226,7 @@ def seed_tacoma_derived_tables(engine):
 
 
 def tacoma_scenarios() -> list[dict]:
-    with open(_base.datadir / "scenario.json") as fp:
-        scenarios = json.load(fp)
-        return scenarios
+    return from_json((_base.datadir / "scenario.json").read_bytes())
 
 
 def seed_tacoma_scenarios(engine):
@@ -267,15 +272,18 @@ def poll_testclient_url(testclient, url, timeout=5, verbose=False):  # pragma: n
     return
 
 
+# Each test client runs its own event loop, and a pooled asyncpg connection cannot
+# move between loops. NullPool closes the connection when the session closes.
+async_engine = create_async_engine(settings.DATABASE_URL_ASYNC, poolclass=NullPool)
+
+async_session_maker = sessionmaker(
+    bind=async_engine,  # type: ignore
+    class_=AsyncSession,
+    expire_on_commit=False,
+)
+
+
 async def get_async_session():
-    async_engine = create_async_engine(settings.DATABASE_URL_ASYNC, **engine_params)
-
-    async_session_maker = sessionmaker(
-        bind=async_engine,  # type: ignore
-        class_=AsyncSession,
-        expire_on_commit=False,
-    )
-
     async with async_session_maker() as session:  # type: ignore
         yield session
 

@@ -2,19 +2,14 @@
 
 name: Test
 
-# Controls when the action will run. Triggers the workflow on push or pull request
-# events but only for the main branch
+# Runs on pull requests. On main and on a release, push_to_gar.yml calls this
+# workflow first and pushes the images only when it passes.
 on:
-  push:
-    paths-ignore:
-      - "ipynb/**"
-      - "k8s/**"
-    branches:
-      - main
   pull_request:
     paths-ignore:
       - "ipynb/**"
       - "k8s/**"
+  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -115,3 +110,20 @@ jobs:
 
       - name: upload coverage
         uses: codecov/codecov-action@v3
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stormpiper/stormpiper/spa
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - run: npm ci
+
+      # fails when a test fails or coverage is below the floor in vite.config.js
+      - run: npm test -- --coverage

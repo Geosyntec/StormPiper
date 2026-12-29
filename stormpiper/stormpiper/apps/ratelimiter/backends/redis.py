@@ -1,5 +1,7 @@
-import json
+# Changed from upstream asgi-ratelimit (11b00dc): see "Local changes" in
+# ../README.md.
 
+from pydantic_core import to_json
 from redis.asyncio import StrictRedis
 
 from ..rule import Rule
@@ -47,7 +49,7 @@ class RedisBackend(BaseBackend):
 
         ruleset = rule.ruleset(path, user)
         retry_after = int(
-            await self.lua_script(keys=list(ruleset.keys()), args=[json.dumps(ruleset)])
+            await self.lua_script(keys=list(ruleset.keys()), args=[to_json(ruleset)])
         )
 
         if retry_after > 0 and rule.block_time:

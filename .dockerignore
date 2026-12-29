@@ -5,4 +5,3 @@ __pycache__
 **/*.env*
 **/_no_git*
 **/node_modules*
-__pycache__

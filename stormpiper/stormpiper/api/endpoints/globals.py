@@ -149,7 +149,7 @@ async def create_global_setting(
         attr = await crud.global_setting.create(db=db, new_obj=new_obj)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 
@@ -169,7 +169,7 @@ async def delete_global_setting(
         _ = await crud.global_setting.remove(db=db, id=variable)
     except Exception as e:  # pragma: no cover
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e).replace("\n", " "),
         )
 

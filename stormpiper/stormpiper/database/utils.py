@@ -44,7 +44,7 @@ def scalar_records_to_gdf(
     gdf = geopandas.GeoDataFrame(data, geometry="geometry", crs=crs)  # type: ignore
 
     if geometry != "geometry":  # pragma: no branch
-        gdf.drop(columns=[geometry], inplace=True)
+        gdf = gdf.drop(columns=[geometry])
     return gdf
 
 

@@ -48,15 +48,14 @@ def compute_loading_zonal_stats(
 
     logger.info("Running zonal stats on earth engine...")
 
-    zones_gdb = cast(geopandas.GeoDataFrame, lgu_boundary.to_crs(4326))
-    n_chunks = max(1, len(lgu_boundary))
+    zones_gdb = cast(
+        geopandas.GeoDataFrame, lgu_boundary.to_crs(4326).sort_values("subbasin")
+    )
+    n_chunks = max(1, len(zones_gdb))
 
     zones_json = [
-        {"zones": gdf.to_json(sort_keys=True)}  # type: ignore
-        for gdf in numpy.array_split(
-            zones_gdb.sort_values("subbasin"),
-            min(10, n_chunks),  # type: ignore
-        )
+        {"zones": zones_gdb.iloc[rows].to_json(sort_keys=True)}
+        for rows in numpy.array_split(numpy.arange(len(zones_gdb)), min(10, n_chunks))
     ]
 
     zstats = partial(
@@ -80,10 +79,12 @@ def wide_load_to_tidy_load(wide_load: pandas.DataFrame, poc_remapper=POC_REMAPPE
     df_tidy = (
         wide_load.melt(id_vars=["node_id", "epoch"])
         .assign(
-            _variable=lambda df: df["variable"]
-            .str.split("_")
-            .str[:-1]  # pop off unit and rejoin
-            .str.join("_")
+            _variable=lambda df: (
+                df["variable"]
+                .str.split("_")
+                .str[:-1]  # pop off unit and rejoin
+                .str.join("_")
+            )
         )
         .assign(
             units=lambda df: df["variable"].str.split("_").str[-1]
@@ -208,15 +209,17 @@ def _prep_02_loading_units(prepped_wide):
         )
         .assign(__area_sqft=lambda df: df["area_acres"] * 43560)  # sqft -> acres
         .assign(
-            __runoff_depth_feet=lambda df: df["runoff_volume_cuft"]
-            / (df["__area_sqft"])
+            __runoff_depth_feet=lambda df: (
+                df["runoff_volume_cuft"] / (df["__area_sqft"])
+            )
         )
         .assign(
             runoff_depth_inches=lambda df: df["__runoff_depth_feet"] * 12
         )  # feet -> inches
         .assign(
-            ro_coeff=lambda df: df["runoff_depth_inches"]
-            / df["mean_annual_precip_depth_inches"]
+            ro_coeff=lambda df: (
+                df["runoff_depth_inches"] / df["mean_annual_precip_depth_inches"]
+            )
         )
         .assign(eff_area_acres=lambda df: df["area_acres"] * df["ro_coeff"])
     )
@@ -293,10 +296,9 @@ def load_to_downstream_src_ctrls(result_blob):
     load_to_ds_src_ctrl = (
         load_to_ds_src_ctrl.melt(id_vars=["node_id", "epoch"])
         .assign(
-            units=lambda df: df.variable.str.split("_total_discharged")
-            .str[0]
-            .str.split("_")
-            .str[-1]
+            units=lambda df: (
+                df.variable.str.split("_total_discharged").str[0].str.split("_").str[-1]
+            )
         )
         .assign(variable=lambda df: df["variable"].str.split("_").str[0])
         .pipe(add_virtual_pocs_to_tidy_load_summary)

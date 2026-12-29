@@ -14,4 +14,4 @@ if TYPE_CHECKING:  # pragma: no cover
     class Image(Any): ...
 
 else:
-    from ee import Image as Image
+    from ee import Image as Image, ImageCollection as ImageCollection
