@@ -125,15 +125,15 @@ def compute_bmp_om_pv(
         )
         .assign(
             in_planning_horizon=lambda df: (
-                df["year"] + planning_horizon_yrs + 1
-            ).astype(int)
-            >= end_analysis_year
+                (df["year"] + planning_horizon_yrs + 1).astype(int) >= end_analysis_year
+            )
         )
         .assign(om_cost_period=lambda df: (df["year"] - om_cost_basis_year).astype(int))
         .assign(cost_basis_period=lambda df: (df["year"] - cost_basis_year).astype(int))
         .assign(
-            discount_factor=lambda df: 1
-            / ((1 + discount_rate) ** df["cost_basis_period"])
+            discount_factor=lambda df: (
+                1 / ((1 + discount_rate) ** df["cost_basis_period"])
+            )
         )
         .assign(
             om_cost_escalation_factor=lambda df: (

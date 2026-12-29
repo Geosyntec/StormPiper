@@ -143,8 +143,9 @@ def calculate_src_ctrl_percent_reduction(
         _df = _df.assign(
             value_remaining_prev=lambda df: df[col].fillna(df["value"])
         ).assign(
-            value_remaining=lambda df: df["value_remaining_prev"]
-            * (1 - (df["percent_reduction"] / 100))
+            value_remaining=lambda df: (
+                df["value_remaining_prev"] * (1 - (df["percent_reduction"] / 100))
+            )
         )
 
         df2.append(_df)
