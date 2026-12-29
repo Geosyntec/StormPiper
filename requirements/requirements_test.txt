@@ -44,7 +44,7 @@ packaging==26.3
     #   -c requirements/requirements.txt
     #   matplotlib
     #   pytest
-pandas==2.3.3
+pandas==3.1.2
     # via
     #   -c requirements/requirements.txt
     #   pymcdm
@@ -74,10 +74,6 @@ python-dateutil==2.9.0.post0
     #   -c requirements/requirements.txt
     #   matplotlib
     #   pandas
-pytz==2026.6
-    # via
-    #   -c requirements/requirements.txt
-    #   pandas
 ruff==0.17.8
     # via -r requirements/requirements_test_unpinned.txt
 scipy==1.18.1
@@ -98,7 +94,3 @@ typing-extensions==4.16.0
     # via
     #   -c requirements/requirements.txt
     #   anyio
-tzdata==2026.6
-    # via
-    #   -c requirements/requirements.txt
-    #   pandas

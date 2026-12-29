@@ -363,40 +363,34 @@ def test_tmnt_only_scenario(client, blob, exp_pv):
         assert pv is None, tmnt_table
 
 
-@pytest.mark.parametrize(
-    "blob",
-    [
-        (
-            {
-                "name": "tmnt scenario with costs",
-                "input": {
-                    "delineation_collection": {
-                        "type": "FeatureCollection",
-                        "features": [
-                            {
-                                "type": "Feature",
-                                "properties": {"name": "delin-01"},
-                                "geometry": {
-                                    "type": "Polygon",
-                                    "coordinates": [
-                                        [
-                                            [-122.473, 47.250],
-                                            [-122.466, 47.250],
-                                            [-122.466, 47.255],
-                                            [-122.473, 47.255],
-                                            [-122.473, 47.250],
-                                        ]
-                                    ],
-                                },
-                            }
-                        ],
+@pytest.mark.parametrize("name", ["delin-01", None])
+def test_delin_only_scenario(client, name):
+    blob = {
+        "name": "delin only scenario",
+        "input": {
+            "delineation_collection": {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"name": name},
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [
+                                [
+                                    [-122.473, 47.250],
+                                    [-122.466, 47.250],
+                                    [-122.466, 47.255],
+                                    [-122.473, 47.255],
+                                    [-122.473, 47.250],
+                                ]
+                            ],
+                        },
                     }
-                },
+                ],
             }
-        )
-    ],
-)
-def test_delin_only_scenario(client, blob):
+        },
+    }
     route = "/api/rest/scenario"
     cresponse = client.post(route, json=blob)
 

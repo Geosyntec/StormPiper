@@ -34,7 +34,9 @@ def validate_delineation_collection(delineation_collection_geojson: str) -> str:
                 axis=1,
             )
         )
-        .assign(node_id=lambda df: "ls_" + df["name"].astype(str) + "_" + df["altid"])
+        .assign(
+            node_id=lambda df: "ls_" + df["name"].fillna("None") + "_" + df["altid"]
+        )
         .assign(area_acres=lambda df: df.geometry.area / 43_560)
         .to_crs(epsg=4326)
     )

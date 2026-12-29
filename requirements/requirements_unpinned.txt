@@ -25,24 +25,20 @@ geojson-pydantic
 pyproj
 rtree
 
-# pydot
-# graphviz
 networkx
 
 scipy
 numpy
-pandas<3
-# matplotlib
+pandas
 
 pwdlib
-# passlib[bcrypt]
 psycopg2-binary
 SQLAlchemy
 alembic
 
 celery[redis]
 
-fastapi #<0.99.0
+fastapi
 starlette
 pydantic
 pydantic-settings
@@ -51,13 +47,8 @@ uvicorn
 Jinja2
 email-validator
 watchfiles
-# asgi-ratelimit
 
 pint
 nereid-engine @ https://github.com/Geosyntec/nereid/archive/964cbec8b8a69e6c23f921f639350be9c4fde3e3.zip
-# setuptools
-# wheel
-
-# pymcdm>=1.1.0
 
 altair>=5.0.0

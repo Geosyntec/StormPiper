@@ -48,15 +48,14 @@ def compute_loading_zonal_stats(
 
     logger.info("Running zonal stats on earth engine...")
 
-    zones_gdb = cast(geopandas.GeoDataFrame, lgu_boundary.to_crs(4326))
-    n_chunks = max(1, len(lgu_boundary))
+    zones_gdb = cast(
+        geopandas.GeoDataFrame, lgu_boundary.to_crs(4326).sort_values("subbasin")
+    )
+    n_chunks = max(1, len(zones_gdb))
 
     zones_json = [
-        {"zones": gdf.to_json(sort_keys=True)}  # type: ignore
-        for gdf in numpy.array_split(
-            zones_gdb.sort_values("subbasin"),
-            min(10, n_chunks),  # type: ignore
-        )
+        {"zones": zones_gdb.iloc[rows].to_json(sort_keys=True)}
+        for rows in numpy.array_split(numpy.arange(len(zones_gdb)), min(10, n_chunks))
     ]
 
     zstats = partial(

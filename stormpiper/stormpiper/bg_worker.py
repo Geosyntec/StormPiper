@@ -31,7 +31,7 @@ celery_app.conf.update(
     result_serializer="json",
     broker_url=settings.REDIS_BROKER_URL,
     result_backend=settings.REDIS_RESULT_BACKEND,
-    timezone="US/Pacific",
+    timezone="America/Los_Angeles",
     singleton_lock_expiry=1800,
     broker_connection_retry_on_startup=True,
 )
